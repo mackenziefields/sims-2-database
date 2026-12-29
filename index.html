@@ -176,18 +176,140 @@ dialog h2 { font-size: clamp(34px, 4.6vw, 54px); margin-bottom: 22px; }
   .drop { min-height: 170px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---------- Gameplay: the look of the Sims 2 planner made in Canva ----------
+ * Barlow Condensed, Glacial Indifference and Montserrat are under the SIL Open Font License (assets/fonts). */
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url(assets/fonts/barlow-condensed-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Glacial Indifference"; font-weight: 400; src: url(assets/fonts/glacial-indifference-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Glacial Indifference"; font-weight: 700; src: url(assets/fonts/glacial-indifference-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Montserrat"; font-weight: 400; src: url(assets/fonts/montserrat-latin-400-normal.woff2) format("woff2"); }
+body.g, dialog.g { --moss: #3b533d; --pine: #083b0c; --mint: #d9f4cd; --big: "Barlow Condensed", "Arial Narrow", sans-serif; --body: "Glacial Indifference", "Century Gothic", sans-serif; --name: "Montserrat", sans-serif; font-family: var(--body); color: #061f08; }
+body.g::before { content: ""; position: fixed; inset: 0; z-index: -1; background: #9fd6b3 center / 100% 100% no-repeat url(assets/bg-hood.webp); }
+body.g { background: none; }
+body.g.cover-bg::before { background-image: url(assets/bg-cover.webp); }
+body.g.house-bg::before { background-image: url(assets/bg-house.webp); }
+body.g :focus-visible, dialog.g :focus-visible { outline-color: var(--pine); }
+body.g header a { font: 700 17px var(--body); }
+body.g header .in { border-color: var(--moss); }
+body.g header nav a[aria-current] { box-shadow: inset 0 -3px var(--pine); }
+body.g header nav a:hover, body.g .txtb:hover, dialog.g .txtb:hover { color: var(--moss); }
+body.g header .spacer { flex: 1; }
+body.g #search, body.g #newPin { display: none; }
+body.g footer { background: var(--moss); }
+body.g footer h2 { font: 700 34px/1 var(--big); letter-spacing: 0; text-transform: uppercase; }
+body.g footer .btn:hover { color: var(--pine); }
+body.g .btn, dialog.g .btn { font-family: var(--body); font-weight: 700; padding-top: 0; border-radius: 12px; background: var(--pine); border-color: var(--pine); }
+body.g .btn:hover, dialog.g .btn:hover { background: var(--moss); border-color: var(--moss); }
+body.g footer .btn { background: none; border-color: #fff; }
+body.g footer .btn:hover { background: #fff; }
+body.g .txtb, dialog.g .txtb { padding-top: 0; }
+
+.mega { font: 700 18.7vw/.76 var(--big); letter-spacing: 0; color: var(--moss); -webkit-text-stroke: .028em var(--moss); paint-order: stroke fill; text-shadow: .045em .04em 0 #39484a; white-space: nowrap; margin: 0 -1vw; padding: .055em 0 .1em; overflow: clip; overflow-clip-margin: 0; display: flex; justify-content: center; user-select: none; text-wrap: nowrap; overflow-wrap: normal; }
+.mega.hh { font-size: 24vw; }
+.mega .o { position: relative; }
+.mega .o img { position: absolute; left: 50%; top: 50%; height: .235em; transform: translate(-50%, -54%); }
+.g-name { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 4px 30px; padding-bottom: 12px; margin-bottom: 26px; border-bottom: 4px solid; border-image: linear-gradient(#8fe0b4, #1f7d6b) 1; }
+.g-name h2 { font: 400 clamp(30px, 4.6vw, 58px)/1.1 var(--name); letter-spacing: 0; text-transform: uppercase; color: var(--moss); }
+.g-name .nav { display: flex; flex-wrap: wrap; gap: 0 22px; align-items: baseline; }
+.g-name a { color: inherit; }
+.g-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; margin-bottom: 22px; }
+.g-cols > .g-stack { display: grid; gap: 22px; }
+.panel { position: relative; background: var(--mint); border: 4px solid var(--pine); border-radius: 26px; padding: 20px 26px 24px; }
+.panel.soft { border-color: var(--moss); }
+.panel h3 { font: 700 38px/1 var(--big); letter-spacing: 0; color: #000; margin-bottom: 12px; }
+.panel h3.up { text-transform: uppercase; }
+.panel p { line-height: 1.6; }
+.panel .btn { margin-top: 14px; }
+.panel .corner { position: absolute; right: -14px; bottom: -34px; height: 150px; z-index: 1; pointer-events: none; }
+.photo { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 26px; }
+button.photo { border: 0; padding: 0; overflow: hidden; background: #c9ecff; }
+button.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ruled { background: linear-gradient(#befbb0, #258b7a 50%, #b4fbd9); border-color: var(--moss); display: flex; flex-direction: column; }
+.ruled h3 { color: var(--pine); text-transform: uppercase; font-size: 31px; }
+.ruled textarea { flex: 1; min-height: 264px; color: #021505; font: 700 17px/33px var(--body); background: repeating-linear-gradient(transparent 0 30px, #143a1d 30px 32px, transparent 32px 33px) local; }
+.g-area { border: 0; background: none; padding: 0; min-height: 90px; font: 17px/1.6 var(--body); }
+.g-area::placeholder, .ruled textarea::placeholder { color: #24452a; opacity: 1; }
+.ruled textarea { border: 0; padding: 0 2px; }
+.ruled textarea::placeholder { color: #021505; }
+.lines { list-style: none; margin: 0; padding: 0; }
+.lines li { display: flex; align-items: center; gap: 10px; border-bottom: 2px solid #000; min-height: 46px; }
+.lines .who { flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; padding: 7px 0 5px; color: inherit; text-decoration: none; background: none; border: 0; text-align: left; font: 17px/1.3 var(--name); overflow-wrap: anywhere; }
+.lines .who:hover > :first-child { text-decoration: underline; text-underline-offset: 4px; }
+.lines .who small { font: 15px var(--body); color: #24452a; }
+.lines .gem { width: 13px; height: 27px; flex: none; opacity: .18; filter: grayscale(1); }
+.lines .done .gem, .lines .gem.on { opacity: 1; filter: none; }
+.lines .now .who > :first-child { font-weight: 700; font-family: var(--body); font-size: 19px; }
+.lines .mv { width: 34px; min-height: 40px; border: 0; background: none; font-size: 17px; padding: 0; }
+.lines .mv:disabled { opacity: .25; cursor: default; }
+.lines time, .lines b { flex: none; }
+.lines .log { display: block; padding: 10px 0; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.5; }
+.nextup { font: 700 clamp(52px, 6vw, 84px)/.9 var(--big); text-transform: uppercase; color: var(--moss); overflow-wrap: anywhere; margin: 2px 0 10px; }
+
+.sheet { padding: 20px 0 18px; }
+.sheet > div:first-child { padding: 0 26px; display: flex; flex-wrap: wrap; gap: 4px 26px; justify-content: space-between; align-items: baseline; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 15px; }
+.key span::before { content: ""; display: inline-block; width: 15px; height: 15px; margin-right: 6px; border: 1px solid var(--moss); vertical-align: -2px; background: var(--row); }
+.scroll { overflow-x: auto; }
+.sheet table { border-collapse: collapse; font-size: 15px; background: #fff; }
+.sheet th { text-align: left; font-weight: 700; padding: 8px; background: var(--moss); color: #fff; white-space: nowrap; }
+.sheet td { border: 1px solid #b9cdb8; padding: 0; background: var(--row, #fff); height: 38px; }
+.sheet td.hh { background: var(--mint); padding: 6px 10px; font: 700 21px/1 var(--big); text-transform: uppercase; white-space: nowrap; vertical-align: top; }
+.sheet td.hh a { color: inherit; }
+.sheet td.rot { background: var(--mint); vertical-align: top; }
+.sheet input, .sheet select { width: 100%; height: 38px; border: 0; background: none; padding: 0 8px; font: 15px var(--body); }
+.sheet input:focus, .sheet select:focus { outline: 3px solid var(--pine); outline-offset: -3px; }
+.sheet tbody { border-top: 4px solid var(--moss); }
+.sheet .more { border: 0; background: none; padding: 8px 10px; text-decoration: underline; text-underline-offset: 4px; font: 15px var(--body); white-space: nowrap; }
+.a-elder { --row: #d9d2e9; } .a-adult { --row: #d9ead3; } .a-young { --row: #d0e3ea; } .a-teen { --row: #f4cccc; } .a-child { --row: #fce5cd; }
+
+.g-cover { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 30px clamp(26px, 5vw, 70px); align-items: start; padding-top: 14px; }
+.g-cover .art { position: relative; max-width: 520px; width: 100%; margin: 0 auto; }
+.g-cover .art img { display: block; width: 100%; height: auto; }
+.g-cover .art .tarot { width: 64%; margin: -29% auto 0; }
+.g-cover .art .lettering { position: relative; z-index: 1; }
+.hoods { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.hoods a { display: block; color: inherit; text-decoration: none; }
+.hoods .photo { aspect-ratio: 21 / 9; }
+.hoods b { display: block; font: 400 25px/1.2 var(--name); text-transform: uppercase; color: var(--moss); margin-top: 10px; overflow-wrap: anywhere; }
+.hoods a:hover b { text-decoration: underline; text-underline-offset: 5px; }
+
+dialog.g { background: var(--mint); border: 4px solid var(--pine); border-radius: 26px; width: min(720px, calc(100vw - 24px)); }
+dialog.g::backdrop { background: #06230ab3; }
+dialog.g h2 { font: 700 46px/1 var(--big); letter-spacing: 0; color: #000; }
+.g-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 22px; }
+.g-form .wide { grid-column: 1 / -1; }
+.g-form label, .g-form fieldset { display: grid; gap: 5px; font: 700 16px var(--body); border: 0; margin: 0; padding: 0; }
+.g-form input:not([type=checkbox]), .g-form select, .g-form textarea { width: 100%; font: 16px/1.4 var(--body); border: 2px solid var(--moss); border-radius: 10px; background: #fff; padding: 9px 11px; min-height: 44px; }
+.g-form .check { display: flex; align-items: center; gap: 10px; font-weight: 400; min-height: 40px; }
+.g-form .check input { width: 20px; height: 20px; accent-color: var(--pine); }
+.g-form .photo { aspect-ratio: 21 / 9; }
+.g-form .photo span { font: 700 26px var(--big); }
+
+@media (max-width: 800px) {
+  .mega { display: block; font-size: 28.4vw; margin: 0; }
+  .mega.hh { font-size: 42vw; }
+  .mega > span { display: block; width: max-content; }
+  .mega > span:first-child { margin-left: -1.5vw; }
+  .mega > span:last-child { margin-left: auto; }
+  .g-cols, .g-cover, .g-form { grid-template-columns: minmax(0, 1fr); }
+  .panel { padding: 16px 18px 20px; border-radius: 20px; }
+  .panel .corner { height: 104px; right: -8px; }
+  .sheet { padding-inline: 0; } .sheet > div:first-child { padding: 0 18px; }
+}
+@media (max-width: 480px) { header nav { gap: 0 14px !important; } header nav a { white-space: nowrap; font-size: 13px !important; } body.g header nav a { font-size: 15.5px !important; } }
 </style>
 </head>
 <body>
 <header><div class="in">
   <a class="brand" href="#/">Sims 2 Database</a>
-  <nav aria-label="Sections"><a href="#/" data-v="home">Boards</a><a href="#/mods" data-v="sec:mods">Mods</a><a href="#/custom-content" data-v="sec:cc">Custom Content</a></nav>
+  <nav aria-label="Sections"><a href="#/" data-v="home">Boards</a><a href="#/mods" data-v="sec:mods">Mods</a><a href="#/custom-content" data-v="sec:cc">Custom Content</a><a href="#/gameplay" data-v="game">Gameplay</a></nav>
   <input class="line" id="search" type="search" placeholder="Search pins" aria-label="Search pins">
   <button class="txtb" id="syncChip" hidden></button>
   <button class="btn" id="newPin">New pin</button>
 </div></header>
 
 <main>
+  <div id="game" hidden></div>
   <div id="home">
     <div class="cover"><div class="in">
       <h1><span>Sims 2</span><span>Database</span></h1>
@@ -214,7 +336,6 @@ dialog h2 { font-size: clamp(34px, 4.6vw, 54px); margin-bottom: 22px; }
       <select class="sel" id="sort" aria-label="Sort">
         <option value="new">Newest first</option>
         <option value="name">Name A–Z</option>
-        <option value="creator">Creator A–Z</option>
       </select>
     </div>
     <ul id="grid"></ul>
@@ -228,6 +349,14 @@ dialog h2 { font-size: clamp(34px, 4.6vw, 54px); margin-bottom: 22px; }
   <input type="file" id="restoreFile" accept=".json,application/json" hidden>
 </div></footer>
 
+<dialog id="gDlg" class="g" aria-labelledby="gTitle">
+  <form id="gForm" novalidate>
+    <h2 id="gTitle"></h2>
+    <div class="g-form" id="gFields"></div>
+    <p class="err" id="gErr" role="alert" hidden></p>
+    <div class="actions"><button class="btn" id="gSave">Save</button><button type="button" class="txtb" id="gCancel">Cancel</button><button type="button" class="txtb" id="gDel">Delete</button></div>
+  </form>
+</dialog>
 <dialog id="viewDlg" aria-labelledby="viewName"><div class="detail" id="viewBody"></div></dialog>
 
 <dialog id="itemDlg" aria-labelledby="itemTitle">
@@ -247,8 +376,6 @@ dialog h2 { font-size: clamp(34px, 4.6vw, 54px); margin-bottom: 22px; }
         <p class="hint" id="dupe" hidden></p>
         <label class="f">Board <select class="sel" id="fCat"></select></label>
         <label class="f" id="newBoardRow" hidden>New board name <input class="line" id="fNewBoard" autocomplete="off"></label>
-        <label class="f" id="creatorRow">Creator <input class="line" id="fCreator" list="creators" autocomplete="off"></label>
-        <datalist id="creators"></datalist>
         <div class="status" id="fStatus" role="group" aria-label="Status"></div>
         <label class="f" id="notesRow">Notes <textarea id="fNotes" rows="3"></textarea></label>
         <p class="err" id="itemErr" role="alert" hidden></p>
@@ -350,6 +477,7 @@ const DEFAULT_CATS = [
 // "items" are pins and "cats" are boards; the stored names predate the pinboard design.
 let db, items = [], cats = [], meta = { changes: 0, lastBackup: null }, stamp = null;
 let sync = { head: null, dirty: false, gone: { items: {}, cats: {} } }, rev = 0; // gone: when each pin or board was deleted
+let game = { hoods: [], houses: [], sims: [] }, gsync = { head: null, dirty: false, gone: { hoods: {}, houses: {}, sims: {} } }; // gameplay syncs in its own file
 let view = HOME, keepSearch = false, editing = null, draft = null, editingCat = null, viewing = null, toastTimer;
 
 /* ---------- Storage (IndexedDB, in this browser) ---------- */
@@ -367,15 +495,18 @@ const readStamp = () => { try { return localStorage.getItem('sims2-stamp'); } ca
 async function load() {
   stamp = readStamp();
   const s = db.transaction(['items', 'settings']);
-  const [i, c, m, y] = await Promise.all([
-    ask(s.objectStore('items').getAll()), ask(s.objectStore('settings').get('cats')), ask(s.objectStore('settings').get('meta')), ask(s.objectStore('settings').get('sync'))]);
+  const [i, c, m, y, g, gs] = await Promise.all([
+    ask(s.objectStore('items').getAll()), ask(s.objectStore('settings').get('cats')), ask(s.objectStore('settings').get('meta')), ask(s.objectStore('settings').get('sync')),
+    ask(s.objectStore('settings').getAll(IDBKeyRange.bound('g:', 'g;'))), ask(s.objectStore('settings').get('gsync'))]);
   items = i; cats = withMods(c || DEFAULT_CATS.map(x => ({ ...x }))); meta = m || { changes: 0, lastBackup: null };
   sync = y || { head: null, dirty: true, gone: { items: {}, cats: {} } };
+  game = emptyGame(); for (const { k, x } of g) game[k].push(x);
+  gsync = gs || { head: null, dirty: false, gone: emptyGone() };
 }
 // One change at a time, so an edit and a sync can't overwrite each other.
 let queue = Promise.resolve();
 const lock = fn => { const r = queue.then(fn); queue = r.catch(() => {}); return r; };
-async function writeAll({ put = [], del = [], cats: c, meta: m, sync: y }) {
+async function writeAll({ put = [], del = [], cats: c, meta: m, sync: y, game: g = {}, gameDel = {}, gsync: gs }) {
   await new Promise((ok, no) => {
     const t = db.transaction(['items', 'settings'], 'readwrite'), set = t.objectStore('settings');
     t.oncomplete = ok; t.onabort = t.onerror = () => no(t.error);
@@ -384,6 +515,8 @@ async function writeAll({ put = [], del = [], cats: c, meta: m, sync: y }) {
     if (c) set.put(c, 'cats');
     if (m) set.put(m, 'meta');
     if (y) set.put(y, 'sync');
+    for (const k of KINDS) { (g[k] || []).forEach(x => set.put({ k, x }, `g:${k}:${x.id}`)); (gameDel[k] || []).forEach(id => set.delete(`g:${k}:${id}`)); }
+    if (gs) set.put(gs, 'gsync');
   });
   try { localStorage.setItem('sims2-stamp', stamp = newId()); } catch {}
 }
@@ -417,7 +550,7 @@ async function commit({ put = [], del = [], newCats, newMeta }) {
     throw e;
   }
   render();
-  if (sync.dirty) queueSync();
+  if (unsent()) queueSync();
 }
 
 /* ---------- Helpers ---------- */
@@ -467,10 +600,11 @@ function toast(msg, label, action) {
 function showErr(id, msg) { $(id).textContent = msg; $(id).hidden = !msg; }
 
 /* ---------- Moving around (the address keeps the board, so Back works) ---------- */
-const hashFor = v => v === HOME ? '#/' : v === 'sec:mods' ? '#/mods' : v === 'sec:cc' ? '#/custom-content' : '#/board/' + v;
+const hashFor = v => v === HOME ? '#/' : v === 'sec:mods' ? '#/mods' : v === 'sec:cc' ? '#/custom-content' : v === 'game' ? '#/gameplay' : v.startsWith('hood:') ? '#/neighborhood/' + v.slice(5) : v.startsWith('house:') ? '#/household/' + v.slice(6) : '#/board/' + v;
 function route() {
   const p = location.hash.replace(/^#\/?/, '');
-  view = p === 'mods' ? 'sec:mods' : p === 'custom-content' ? 'sec:cc' : p.startsWith('board/') ? p.slice(6) : HOME;
+  view = p === 'mods' ? 'sec:mods' : p === 'custom-content' ? 'sec:cc' : p.startsWith('board/') ? p.slice(6)
+    : p === 'gameplay' ? 'game' : p.startsWith('neighborhood/') ? 'hood:' + p.slice(13) : p.startsWith('household/') ? 'house:' + p.slice(10) : HOME;
   if (!keepSearch) $('search').value = '';
   keepSearch = false; $('status').value = '';
   render(); window.scrollTo(0, 0);
@@ -497,7 +631,7 @@ function card(it, showBoard) {
   const node = h('li', { class: 'pin' + ([...it.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 2 ? ' b' : '') },
     h('div', { class: 'pic' }, open, it.link ? h('a', { class: 'visit', href: it.link, target: '_blank', rel: 'noopener noreferrer', title: it.link }, host(it.link) + ' ↗') : null),
     it.image ? h('h2', {}, it.name) : null,
-    it.creator || showBoard ? h('p', { class: 'meta' }, [it.creator && 'by ' + it.creator, showBoard && catName(it.cat)].filter(Boolean).join(', ')) : null,
+    showBoard ? h('p', { class: 'meta' }, catName(it.cat)) : null,
     it.cat === CREATORS ? null : h('div', { class: 'status' }, flipBtn('downloaded'), flipBtn('installed')));
   cards.set(it.id, { it, showBoard, node });
   return node;
@@ -511,6 +645,15 @@ function boardTile(b, n) {
   return h('li', { class: 't' + n % 3 }, h('a', { class: 'board', href: hashFor(b.id) }, shots, h('h3', {}, b.name), h('p', {}, plural(pins.length, 'pin'))));
 }
 function render() {
+  if ((view.startsWith('hood:') && !hoodOf(view.slice(5))) || (view.startsWith('house:') && !houseOf(view.slice(6)))) view = 'game';
+  const playing = isGame(view);
+  document.body.classList.toggle('g', playing); $('game').hidden = !playing;
+  if (playing) {
+    document.querySelectorAll('header nav a').forEach(a => a.dataset.v === 'game' ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    document.title = (view === 'game' ? 'Gameplay' : (hoodOf(view.slice(5)) || houseOf(view.slice(6))).name) + ' | Sims 2 Database';
+    $('home').hidden = $('listing').hidden = true; drawSync(); renderGame(); return;
+  }
+  gameShown = ''; document.body.classList.remove('cover-bg', 'house-bg');
   const isSec = view.startsWith('sec:');
   if (view !== HOME && !isSec && !board(view)) view = HOME;
   const q = $('search').value.trim().toLowerCase(), home = view === HOME && !q, everything = view === HOME;
@@ -541,10 +684,9 @@ function render() {
   const st = view === CREATORS ? '' : $('status').value;
   const inView = items.filter(i => everything || (isSec ? secOf(i.cat) === sec : i.cat === view));
   const state = i => i.downloaded ? (i.installed ? 'both' : 'dl') : (i.installed ? 'in' : 'none');
-  const shown = inView.filter(i => (!q || [i.name, i.creator, i.notes].join('\n').toLowerCase().includes(q))
+  const shown = inView.filter(i => (!q || [i.name, i.notes].join('\n').toLowerCase().includes(q))
     && (!st || (i.cat !== CREATORS && state(i) === st)));
-  const by = { new: (a, c) => c.added - a.added, name: (a, c) => a.name.localeCompare(c.name),
-    creator: (a, c) => !a.creator - !c.creator || a.creator.localeCompare(c.creator) || a.name.localeCompare(c.name) };
+  const by = { new: (a, c) => c.added - a.added, name: (a, c) => a.name.localeCompare(c.name) };
   shown.sort(by[$('sort').value]);
   $('count').textContent = shown.length === inView.length ? plural(shown.length, 'pin') : `${shown.length} of ${plural(inView.length, 'pin')}`;
   const had = document.activeElement;
@@ -598,7 +740,7 @@ function drawView() {
   const b = board(it.cat);
   $('viewBody').replaceChildren(h('div', { class: 'cols' }, pic, h('div', { class: 'stack' },
     h('h2', { id: 'viewName' }, it.name),
-    h('p', { class: 'meta' }, it.creator ? `by ${it.creator}, on ` : 'On ', h('a', { href: hashFor(it.cat), onclick: close }, catName(it.cat))),
+    h('p', { class: 'meta' }, 'On ', h('a', { href: hashFor(it.cat), onclick: close }, catName(it.cat))),
     it.link ? h('div', {}, h('a', { class: 'btn', href: it.link, target: '_blank', rel: 'noopener noreferrer', title: it.link }, (it.cat === CREATORS ? 'Visit ' : 'Download from ') + host(it.link)))
       : h('p', { class: 'hint' }, 'No link yet.'),
     it.cat === CREATORS ? null : h('div', { class: 'status' }, flipBtn('downloaded'), flipBtn('installed')),
@@ -616,10 +758,9 @@ function openItem(it, cat) {
   draft = it ? { ...it, many: [] } : { cat: here, image: '', downloaded: false, installed: false, many: [] };
   $('itemTitle').textContent = it ? 'Edit pin' : 'New pin';
   $('fName').value = draft.name || ''; $('fLink').value = draft.link || '';
-  $('fCreator').value = draft.creator || ''; $('fNotes').value = draft.notes || ''; $('fNewBoard').value = '';
+  $('fNotes').value = draft.notes || ''; $('fNewBoard').value = '';
   $('fCat').replaceChildren(h('option', { value: '', disabled: true, hidden: true }, 'Choose a board'), ...boardOptions(true));
   $('fCat').value = draft.cat;
-  $('creators').replaceChildren(...[...new Set(items.map(i => i.creator).filter(Boolean))].sort().map(c => h('option', { value: c })));
   $('imgFile').multiple = !it;
   showErr('itemErr', ''); drawDraft(); checkDupe();
   if (!$('itemDlg').open) $('itemDlg').showModal();
@@ -645,7 +786,7 @@ function drawDraft() {
   const page = draft.cat === CREATORS;
   $('nameRow').hidden = $('linkRow').hidden = $('notesRow').hidden = bulk;
   if (bulk) $('dupe').hidden = true;
-  $('creatorRow').hidden = $('fStatus').hidden = page;
+  $('fStatus').hidden = page;
   $('linkLabel').textContent = page ? 'Page link' : 'Download link';
   $('newBoardRow').hidden = !draft.cat.startsWith('__new:');
   $('delItem').hidden = !editing; $('saveMore').hidden = !!editing || bulk;
@@ -677,7 +818,7 @@ async function saveItem(another) {
     newCats = [...cats, { id: newId(), name: n, section: cat.slice(6) }]; cat = newCats.at(-1).id;
   }
   const page = cat === CREATORS, now = Date.now();
-  const shared = { cat, creator: page ? '' : $('fCreator').value.trim(), downloaded: !page && !!draft.downloaded, installed: !page && !!draft.installed };
+  const shared = { cat, creator: editing?.creator || '', downloaded: !page && !!draft.downloaded, installed: !page && !!draft.installed };
   const put = bulk
     ? draft.many.map((m, i) => ({ ...shared, id: newId(), added: now - i, name: m.name.trim() || 'Untitled', link: '', notes: '', image: m.image, ratio: m.ratio }))
     : [{ ...shared, id: editing?.id || newId(), added: editing?.added || now, name, link, notes: $('fNotes').value.trim(), image: draft.image, ratio: draft.image ? draft.ratio : undefined }];
@@ -734,7 +875,7 @@ $('clearImg').onclick = () => { draft.cleared = true; draft.image = ''; draft.ra
 const otherDialog = () => [...document.querySelectorAll('dialog[open]')].some(d => d.id !== 'itemDlg');
 document.addEventListener('paste', e => {
   const f = [...e.clipboardData.files].filter(f => f.type.startsWith('image/'));
-  if (!f.length || otherDialog() || !db) return;
+  if (!f.length || otherDialog() || !db || isGame(view)) return;
   e.preventDefault();
   if (!$('itemDlg').open) openItem(null);
   addFiles(f, true);
@@ -744,7 +885,7 @@ let dragTimer;
 document.addEventListener('dragover', e => {
   if (e.target.closest?.('input, textarea') && !e.dataTransfer.types.includes('Files')) return;
   e.preventDefault();
-  if (otherDialog() || !draggable(e)) return;
+  if (otherDialog() || !draggable(e) || isGame(view)) return;
   const inside = $('itemDlg').open;
   $('drop').classList.toggle('over', inside); $('dropHint').hidden = inside;
   clearTimeout(dragTimer); dragTimer = setTimeout(endDrag, 250);
@@ -755,7 +896,7 @@ document.addEventListener('drop', e => {
   endDrag();
   if (e.target.closest?.('input, textarea') && !e.dataTransfer.files.length) return;
   e.preventDefault();
-  if (otherDialog() || !db) return;
+  if (otherDialog() || !db || isGame(view)) return;
   const files = [...e.dataTransfer.files];
   const src = files.length ? '' : new DOMParser().parseFromString(e.dataTransfer.getData('text/html'), 'text/html').querySelector('img')?.getAttribute('src');
   if (!files.length && !safeImage(src)) return;
@@ -806,9 +947,238 @@ $('delCat').onclick = async () => {
   $('catDlg').close(); go(back);
 };
 
+/* ---------- Gameplay: neighborhoods, households and Sims, played in rotation ----------
+ * A household's "rotation" is the round it's waiting to play. The neighborhood is on the lowest of
+ * those, and the first household still on it goes next. */
+const AGES = ['Baby', 'Toddler', 'Child', 'Teen', 'Young Adult', 'Adult', 'Elder'];
+const NEXT_AGE = { Baby: 'Toddler', Toddler: 'Child', Child: 'Teen', Teen: 'Adult', 'Young Adult': 'Adult', Adult: 'Elder' };
+const AGE_ROW = { Baby: 'child', Toddler: 'child', Child: 'child', Teen: 'teen', 'Young Adult': 'young', Adult: 'adult', Elder: 'elder' };
+const ASPS = ['Grow Up', 'Family', 'Fortune', 'Knowledge', 'Pleasure', 'Popularity', 'Romance', 'Grilled Cheese'];
+const SIGNS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
+const CAREERS = ['Adventurer', 'Architecture', 'Artist', 'Athletic', 'Business', 'Construction', 'Criminal', 'Culinary', 'Dance', 'Education', 'Entertainment', 'Gamer', 'Intelligence', 'Journalism', 'Law', 'Law Enforcement', 'Medical', 'Military', 'Music', 'Natural Scientist', 'Oceanography', 'Paranormal', 'Politics', 'Science', 'Show Business', 'Slacker'];
+const HOBBIES = ['Arts & Crafts', 'Cuisine', 'Film & Literature', 'Fitness', 'Games', 'Music & Dance', 'Nature', 'Science', 'Sports', 'Tinkering'];
+const ROLES = ['Founder', 'Husband', 'Wife', 'Partner', 'Son', 'Daughter', 'Brother', 'Sister', 'Mother', 'Father', 'Grandchild', 'Roommate'];
+// The columns of the original spreadsheet: key, heading, width, choices, and whether only those choices are allowed.
+const COLS = [['last', 'Last Name', 105], ['first', 'First Name', 110], ['role', 'Role', 105, ROLES], ['age', 'Age', 112, AGES, true], ['zodiac', 'Zodiac', 118, SIGNS, true],
+  ['asp', 'Aspiration', 128, ASPS, true], ['asp2', '2nd Asp', 128, ASPS, true], ['ltw', 'LTW', 190], ['career', 'Career', 130, CAREERS], ['level', 'Level', 66], ['job', 'Job', 150],
+  ['hobby', 'Hobby', 140, HOBBIES, true], ['sub', 'Sub-Hobby', 120], ['bank', 'Bank Acct', 105], ['gen', 'Generation', 98], ['partner', 'Partner', 140], ['notes', 'Notes', 230]];
+
+const hoodOf = id => game.hoods.find(x => x.id === id), houseOf = id => game.houses.find(x => x.id === id);
+const inOrder = (a, b) => (a.order || 0) - (b.order || 0) || (a.added || 0) - (b.added || 0) || (a.id < b.id ? -1 : 1);
+const housesIn = id => game.houses.filter(x => x.hood === id).sort(inOrder);
+const simsIn = id => game.sims.filter(x => x.house === id).sort(inOrder);
+const simName = s => [s.first, s.last].filter(Boolean).join(' ') || 'Unnamed Sim';
+function turn(hoodId) {
+  const all = housesIn(hoodId), now = all.length ? Math.min(...all.map(x => x.rotation || 1)) : 1;
+  return { all, now, next: all.find(x => (x.rotation || 1) === now), played: all.filter(x => (x.rotation || 1) > now).length };
+}
+const isGame = v => v === 'game' || v.startsWith('hood:') || v.startsWith('house:');
+const nextOrder = list => Math.max(0, ...list.map(x => x.order || 0)) + 1;
+
+/* --- page --- */
+let gameStale = false, gameShown = '';
+const typing = () => $('game').contains(document.activeElement) && document.activeElement.matches('input, textarea, select');
+$('game').addEventListener('focusout', () => setTimeout(() => { if (gameStale && !$('game').contains(document.activeElement)) render(); }));
+const saveField = (k, id, patch) => { gameStale = true; return commitGame(() => { const cur = game[k].find(x => x.id === id); return cur ? { put: { [k]: [{ ...cur, ...patch }] } } : {}; }).catch(() => {}); };
+const gbtn = (label, onclick, cls = 'btn', extra = {}) => h('button', { type: 'button', class: cls, onclick, ...extra }, label);
+const gimg = (name, cls, alt = '') => h('img', { src: `assets/${name}.webp`, class: cls, alt });
+function mega(cls, a, b, line, at) {
+  const word = (w, on) => h('span', {}, ...(on ? [w.slice(0, at), h('span', { class: 'o' }, w[at], gimg('plumbob')), w.slice(at + 1)] : [w]));
+  return h('h1', { class: 'mega ' + cls, 'aria-label': a + b }, word(a, line === 0), word(b, line === 1));
+}
+function area(k, rec, key, label, cls, placeholder) {
+  const t = h('textarea', { class: cls, 'aria-label': label, placeholder, rows: 4 });
+  t.value = rec[key] || ''; t.onchange = () => saveField(k, rec.id, { [key]: t.value.trim() });
+  return t;
+}
+const photo = rec => rec.image || 'assets/blank-hood.webp';
+
+function renderGame() {
+  if (gameShown === view && typing()) { gameStale = true; return; }
+  const box = $('game'), had = box.contains(document.activeElement) ? document.activeElement.dataset.f : null, left = box.querySelector('.scroll')?.scrollLeft;
+  gameStale = false;
+  const id = view.slice(view.indexOf(':') + 1);
+  document.body.classList.toggle('cover-bg', view === 'game'); document.body.classList.toggle('house-bg', view.startsWith('house:'));
+  box.replaceChildren(...(view === 'game' ? gameHome() : view.startsWith('hood:') ? hoodPage(hoodOf(id)) : housePage(houseOf(id))));
+  if (gameShown === view) {
+    if (left) box.querySelector('.scroll').scrollLeft = left;
+    if (had) box.querySelector(`[data-f="${had}"]`)?.focus({ preventScroll: true });
+  }
+  gameShown = view;
+}
+function gameHome() {
+  const list = [...game.hoods].sort(inOrder);
+  return [h('div', { class: 'in g-cover' },
+    h('div', { class: 'art' }, h('h1', { style: 'letter-spacing:0' }, gimg('title', 'lettering', 'Sims 2 planner')), gimg('card', 'tarot', 'A tarot card called The Creator: two hands around a green plumbob')),
+    h('section', { class: 'panel', style: 'margin-top:22px' }, h('h3', { class: 'up' }, 'Neighborhoods:'),
+      list.length ? h('ul', { class: 'hoods' }, ...list.map(x => {
+        const t = turn(x.id);
+        return h('li', {}, h('a', { href: hashFor('hood:' + x.id) }, h('img', { class: 'photo', src: photo(x), alt: '' }), h('b', {}, x.name),
+          h('p', {}, t.all.length ? `Rotation ${t.now}, ${t.played} of ${plural(t.all.length, 'household')} played. Next up: ${t.next.name}.` : 'No households yet.')));
+      })) : h('p', {}, 'Add a neighborhood, then its households, and the planner keeps track of whose turn it is.'),
+      gbtn('Add neighborhood', () => editHood(null), 'btn', { 'data-f': 'addhood' })))];
+}
+function hoodPage(x) {
+  const t = turn(x.id);
+  return [mega('', 'NEIGHBOR', 'HOOD', 0, 6), h('div', { class: 'in' },
+    h('div', { class: 'g-name' }, h('h2', {}, x.name), h('div', { class: 'nav' }, h('a', { class: 'txtb', href: hashFor('game') }, 'All neighborhoods'), gbtn('Edit neighborhood', () => editHood(hoodOf(x.id)), 'txtb', { 'data-f': 'edithood' }))),
+    h('div', { class: 'g-cols' },
+      h('div', { class: 'g-stack' },
+        h('button', { class: 'photo', type: 'button', 'aria-label': 'Change the neighborhood picture', onclick: () => editHood(hoodOf(x.id)) }, h('img', { src: photo(x), alt: '' })),
+        h('section', { class: 'panel' }, h('h3', { class: 'up' }, 'Up next:'), ...(t.next ? [
+          h('p', { class: 'nextup' }, t.next.name),
+          h('p', {}, `Rotation ${t.now}, ${t.played} of ${plural(t.all.length, 'household')} played.` + (x.turn ? ` Play for ${x.turn}.` : '')),
+          gbtn('Finish turn', () => finishTurn(t.next.id), 'btn', { 'data-f': 'finish' })] : [h('p', {}, 'Add a household to start the rotation.')]))),
+      h('div', { class: 'g-stack' },
+        h('section', { class: 'panel ruled' }, h('h3', {}, 'Description'), area('hoods', x, 'about', 'Description', '', 'What’s the story here?')),
+        h('section', { class: 'panel soft' }, h('h3', { class: 'up' }, 'Households:'),
+          h('ul', { class: 'lines' }, ...t.all.map((s, i) => h('li', { class: s === t.next ? 'now' : (s.rotation || 1) > t.now ? 'done' : '' }, gimg('plumbob', 'gem', (s.rotation || 1) > t.now ? 'Played' : 'Not played yet'),
+            h('a', { class: 'who', href: hashFor('house:' + s.id) }, h('span', {}, s.name), h('small', {}, `Rotation ${s.rotation || 1}` + (s === t.next ? ', up next' : ''))),
+            gbtn('↑', () => move(s.id, -1), 'mv', { 'aria-label': `Move ${s.name} earlier`, disabled: i === 0, 'data-f': 'up' + s.id }),
+            gbtn('↓', () => move(s.id, 1), 'mv', { 'aria-label': `Move ${s.name} later`, disabled: i === t.all.length - 1, 'data-f': 'dn' + s.id })))),
+          gbtn('Add household', () => editHouse(null, x.id), 'btn', { 'data-f': 'addhouse' })))),
+    t.all.length ? tracker(t.all) : null)];
+}
+function cell(s, [key, label, , options, only]) {
+  let c;
+  if (only) {
+    c = h('select', {}, h('option', { value: '' }, ''), ...options.concat(s[key] && !options.includes(s[key]) ? s[key] : []).map(o => h('option', { value: o }, o)));
+  } else c = h('input', { autocomplete: 'off', list: options ? 'g-' + key : null });
+  c.value = s[key] || ''; c.setAttribute('aria-label', `${label}, ${simName(s)}`); c.dataset.f = key + s.id;
+  c.onchange = () => { saveField('sims', s.id, { [key]: c.value.trim() }); if (key === 'age') c.closest('tr').className = 'a-' + (AGE_ROW[c.value] || ''); };
+  return h('td', {}, c);
+}
+function tracker(houses) {
+  return h('section', { class: 'panel sheet' },
+    h('div', {}, h('h3', { class: 'up' }, 'Tracker:'), h('div', { class: 'key' }, ...[['child', 'Baby to child'], ['teen', 'Teen'], ['young', 'Young adult'], ['adult', 'Adult'], ['elder', 'Elder']].map(([c, l]) => h('span', { class: 'a-' + c }, l)))),
+    h('div', { class: 'scroll' }, h('table', {},
+      h('colgroup', {}, ...[80, 130, ...COLS.map(c => c[2])].map(w => h('col', { style: `min-width:${w}px;width:${w}px` }))),
+      h('thead', {}, h('tr', {}, ...['Rotation', 'Household', ...COLS.map(c => c[1])].map(t => h('th', { scope: 'col' }, t)))),
+      ...houses.map(x => {
+        const sims = simsIn(x.id), rot = h('input', { type: 'number', min: 1, 'aria-label': 'Rotation, ' + x.name, 'data-f': 'rot' + x.id });
+        rot.value = x.rotation || 1; rot.onchange = () => saveField('houses', x.id, { rotation: Math.max(1, Math.round(+rot.value) || 1) });
+        const head = [h('td', { class: 'rot', rowspan: sims.length + 1 }, rot), h('td', { class: 'hh', rowspan: sims.length + 1 }, h('a', { href: hashFor('house:' + x.id) }, x.name))];
+        const add = h('td', { colspan: COLS.length }, gbtn('Add Sim', () => editSim(null, x.id), 'more', { 'data-f': 'add' + x.id }));
+        return h('tbody', {}, ...sims.map((s, i) => h('tr', { class: 'a-' + (AGE_ROW[s.age] || '') }, ...(i ? [] : head), ...COLS.map(c => cell(s, c)))), h('tr', {}, ...(sims.length ? [] : head), add));
+      }))),
+    ...COLS.filter(c => c[3] && !c[4]).map(c => h('datalist', { id: 'g-' + c[0] }, ...c[3].map(o => h('option', { value: o })))));
+}
+function housePage(x) {
+  const hood = hoodOf(x.hood), sims = simsIn(x.id), t = turn(x.hood), log = [...(x.log || [])].reverse(), up = t.next?.id === x.id;
+  return [mega('hh', 'HOUSE', 'HOLD', 1, 1), h('div', { class: 'in' },
+    h('div', { class: 'g-name' }, h('h2', {}, x.name), h('div', { class: 'nav' }, h('a', { class: 'txtb', href: hashFor('hood:' + x.hood) }, hood?.name || 'Neighborhood'), gbtn('Edit household', () => editHouse(houseOf(x.id)), 'txtb', { 'data-f': 'edithouse' }))),
+    h('div', { class: 'g-cols' },
+      h('div', { class: 'g-stack' },
+        x.image ? h('img', { class: 'photo', src: x.image, alt: x.name + ' household' }) : null,
+        h('section', { class: 'panel soft' }, h('h3', { class: 'up' }, 'Members:'),
+          h('ul', { class: 'lines' }, ...sims.map(s => h('li', {}, h('button', { class: 'who', type: 'button', 'data-f': 'sim' + s.id, onclick: () => editSim(game.sims.find(y => y.id === s.id)) },
+            h('span', {}, simName(s)), h('small', {}, [s.role, s.age, s.asp, s.job || s.career].filter(Boolean).join(', ')))))),
+          gbtn('Add Sim', () => editSim(null, x.id), 'btn', { 'data-f': 'addsim' })),
+        h('section', { class: 'panel' }, h('h3', {}, 'Rotation:'),
+          h('p', {}, up ? `Up next for rotation ${x.rotation || 1}.` : (x.rotation || 1) > t.now ? `Played. Waiting for rotation ${x.rotation}.` : `Waiting to play rotation ${x.rotation || 1}.`, x.funds ? h('br') : null, x.funds ? 'Funds: ' + x.funds : null),
+          gbtn('Finish turn', () => finishTurn(x.id), 'btn', { 'data-f': 'finish' }))),
+      h('div', { class: 'g-stack' },
+        h('section', { class: 'panel' }, h('h3', { class: 'up' }, 'Description:'), area('houses', x, 'about', 'Description', 'g-area', 'Who are they?'), gimg('plumbob', 'corner')),
+        h('section', { class: 'panel' }, h('h3', {}, 'Fun Facts:'), area('houses', x, 'facts', 'Fun facts', 'g-area', 'Secrets, rivalries, plans for next time…')),
+        h('section', { class: 'panel soft' }, h('h3', {}, 'What Happened:'), log.length
+          ? h('ul', { class: 'lines' }, ...log.map(l => h('li', {}, h('div', { class: 'log' }, h('b', {}, `Rotation ${l.r}`), '\n' + (l.note || 'No notes.')))))
+          : h('p', {}, 'Each turn you finish is logged here.')))))];
+}
+
+/* --- actions --- */
+async function move(id, by) {
+  const x = houseOf(id), all = housesIn(x.hood), i = all.indexOf(x);
+  all.splice(i, 1); all.splice(i + by, 0, x);
+  await commitGame({ put: { houses: all.map((y, n) => ({ ...y, order: n + 1 })).filter(y => y.order !== houseOf(y.id).order) } });
+}
+function finishTurn(id) {
+  const x = houseOf(id), r = x.rotation || 1, sims = simsIn(id).filter(s => NEXT_AGE[s.age]);
+  openForm({ title: `Finish ${x.name}’s turn`, save: 'Finish turn',
+    fields: [{ key: 'note', label: `What happened in rotation ${r}?`, type: 'area' },
+      sims.length && { key: 'aged', label: 'Did anyone age up?', type: 'checks', options: sims.map(s => [s.id, `${simName(s)}: ${s.age} to ${NEXT_AGE[s.age]}`]) }].filter(Boolean),
+    values: {}, onSave: async v => {
+      const cur = houseOf(id), aged = game.sims.filter(s => v.aged?.includes(s.id)), before = { houses: [cur], sims: aged };
+      await commitGame({ put: { houses: [{ ...cur, rotation: r + 1, log: [...(cur.log || []), { r, at: Date.now(), note: v.note }] }], sims: aged.map(s => ({ ...s, age: NEXT_AGE[s.age] || s.age })) } });
+      const t = turn(cur.hood);
+      toast(`${cur.name} finished rotation ${r}. Next up: ${t.next.name}.`, 'Undo', () => commitGame({ put: before }));
+    } });
+}
+function removeGame(del, msg, to) {
+  const back = Object.fromEntries(Object.entries(del).map(([k, ids]) => [k, game[k].filter(x => ids.includes(x.id))]));
+  return commitGame({ del }).then(() => { if (to) go(to); toast(msg, 'Undo', () => commitGame({ put: back })); });
+}
+function editHood(x) {
+  openForm({ title: x ? 'Edit neighborhood' : 'New neighborhood', values: x || {}, need: 'name', fields: [
+    { key: 'name', label: 'Name', wide: true }, { key: 'image', label: 'Picture', type: 'photo' }, { key: 'turn', label: 'Turn length', wide: true, placeholder: '7 Sim days, or until someone ages up' }],
+    onSave: async v => { const id = x?.id || newId(); await commitGame({ put: { hoods: [{ order: nextOrder(game.hoods), added: Date.now(), about: '', ...hoodOf(id), ...v, id }] } }); if (!x) go('hood:' + id); },
+    onDelete: x && (() => {
+      const hs = housesIn(x.id).map(y => y.id), ss = game.sims.filter(s => hs.includes(s.house)).map(s => s.id);
+      if (hs.length && !confirm(`Delete ${x.name}, with its ${plural(hs.length, 'household')} and ${plural(ss.length, 'Sim')}?`)) return false;
+      return removeGame({ hoods: [x.id], houses: hs, sims: ss }, `Deleted ${x.name}.`, 'game');
+    }) });
+}
+function editHouse(x, hoodId) {
+  openForm({ title: x ? 'Edit household' : 'New household', values: x || { rotation: turn(hoodId).now }, need: 'name', fields: [
+    { key: 'name', label: 'Household name', wide: true }, { key: 'rotation', label: 'Rotation', type: 'number' }, { key: 'funds', label: 'Funds', placeholder: '§20,000' }, { key: 'image', label: 'Picture', type: 'photo' }],
+    onSave: async v => { const id = x?.id || newId(), hood = x?.hood || hoodId; await commitGame({ put: { houses: [{ hood, order: nextOrder(housesIn(hood)), added: Date.now(), about: '', facts: '', log: [], ...houseOf(id), ...v, id }] } }); },
+    onDelete: x && (() => removeGame({ houses: [x.id], sims: simsIn(x.id).map(s => s.id) }, `Deleted the ${x.name} household.`, 'hood:' + x.hood)) });
+}
+function editSim(x, houseId) {
+  const house = houseOf(x?.house || houseId);
+  openForm({ title: x ? simName(x) : 'New Sim', values: x || { last: house.name }, need: 'first',
+    fields: [...COLS.map(([key, label, , options, only]) => ({ key, label, options, type: key === 'notes' ? 'area' : only ? 'select' : 'text' })).sort((a, b) => (b.key === 'first') - (a.key === 'first')),
+      { key: 'house', label: 'Household', type: 'select', pairs: housesIn(house.hood).map(y => [y.id, y.name]), start: house.id }],
+    onSave: v => { const id = x?.id || newId(), cur = game.sims.find(s => s.id === id), order = cur?.house === v.house ? cur.order : nextOrder(simsIn(v.house)); return commitGame({ put: { sims: [{ added: Date.now(), ...cur, ...v, order, id }] } }); },
+    onDelete: x && (() => removeGame({ sims: [x.id] }, `Deleted ${simName(x)}.`)) });
+}
+
+/* --- one form for all of them --- */
+let gform = null;
+function openForm(f) {
+  const inputs = {}, me = gform = { image: f.values.image || '' };
+  const fields = f.fields.map(d => {
+    if (d.type === 'photo') {
+      const pick = h('input', { type: 'file', accept: 'image/*', hidden: true }), box = h('button', { type: 'button', class: 'photo', onclick: () => pick.click(), 'aria-label': 'Choose a picture' });
+      const clear = gbtn('Remove picture', () => { me.image = ''; me.touched = true; draw(); }, 'txtb');
+      const draw = () => { box.replaceChildren(me.image ? h('img', { src: me.image, alt: '' }) : h('span', {}, 'Choose or paste a picture')); clear.hidden = !me.image; };
+      me.use = async file => { try { const p = await shrink(file); if (gform === me) { me.image = p.image; me.touched = true; draw(); } } catch { showErr('gErr', 'That file can’t be used as a picture. Try a JPG or PNG.'); } };
+      pick.onchange = () => { if (pick.files[0]) me.use(pick.files[0]); pick.value = ''; };
+      draw(); me.key = d.key;
+      return h('fieldset', { class: 'wide' }, h('span', {}, d.label), box, pick, clear);
+    }
+    if (d.type === 'checks') {
+      const boxes = d.options.map(([v]) => h('input', { type: 'checkbox', value: v }));
+      inputs[d.key] = () => boxes.filter(b => b.checked).map(b => b.value);
+      return h('fieldset', { class: 'wide' }, h('span', {}, d.label), ...boxes.map((b, i) => h('label', { class: 'check' }, b, d.options[i][1])));
+    }
+    const start = f.values[d.key] ?? d.start ?? '';
+    const pairs = d.pairs || (d.options || []).concat(d.type === 'select' && start && !d.options.includes(start) ? start : []).map(o => [o, o]);
+    const el = d.type === 'area' ? h('textarea', { rows: 4 }) : d.type === 'select' ? h('select', {}, d.pairs ? null : h('option', { value: '' }, ''), ...pairs.map(([v, l]) => h('option', { value: v }, l)))
+      : h('input', { type: d.type === 'number' ? 'number' : 'text', min: d.type === 'number' ? 1 : null, autocomplete: 'off', placeholder: d.placeholder, list: d.options ? 'f-' + d.key : null });
+    el.value = start; el.id = 'g-in-' + d.key;
+    inputs[d.key] = () => d.type === 'number' ? Math.max(1, Math.round(+el.value) || 1) : el.value.trim();
+    return h('label', { class: d.wide || d.type === 'area' ? 'wide' : '' }, d.label, el, d.options && d.type !== 'select' ? h('datalist', { id: 'f-' + d.key }, ...d.options.map(o => h('option', { value: o }))) : null);
+  });
+  $('gTitle').textContent = f.title; $('gFields').replaceChildren(...fields); $('gSave').textContent = f.save || 'Save'; $('gDel').hidden = !f.onDelete; showErr('gErr', '');
+  $('gForm').onsubmit = async e => {
+    e.preventDefault();
+    if ($('gSave').disabled) return;
+    const v = Object.fromEntries(Object.entries(inputs).map(([k, get]) => [k, get()]));
+    if (f.need && !v[f.need]) { showErr('gErr', f.need === 'first' ? 'Give this Sim a first name.' : 'Give it a name.'); return $('g-in-' + f.need).focus(); }
+    if (me.key && me.touched) { v.image = me.image; v.pic = undefined; }
+    $('gSave').disabled = true;
+    try { $('gDlg').close(); await f.onSave(v); } catch { $('gDlg').showModal(); showErr('gErr', 'That could not be saved. Your browser may be out of storage space.'); } finally { $('gSave').disabled = false; }
+  };
+  $('gDel').onclick = async () => { if (await f.onDelete() !== false) $('gDlg').close(); };
+  $('gDlg').showModal(); $('gDlg').scrollTop = 0; $('gFields').querySelector('input:not([type=file]), textarea')?.focus();
+}
+$('gCancel').onclick = () => $('gDlg').close();
+$('gDlg').addEventListener('paste', e => { const f = [...e.clipboardData.files].find(f => f.type.startsWith('image/')); if (f && gform?.use) { e.preventDefault(); gform.use(f); } });
+$('gDlg').addEventListener('drop', e => { const f = [...e.dataTransfer.files].find(f => f.type.startsWith('image/')); if (f && gform?.use) { e.preventDefault(); gform.use(f); } });
+
 /* ---------- Backup ---------- */
 $('backupBtn').onclick = async () => {
-  const url = URL.createObjectURL(new Blob([JSON.stringify({ app: 'sims2-cc-database', version: 2, cats, items })], { type: 'application/json' }));
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ app: 'sims2-cc-database', version: 2, cats, items, game })], { type: 'application/json' }));
   h('a', { href: url, download: `Sims 2 Database backup ${today()}.json` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
   await commit({ newMeta: { changes: 0, lastBackup: today() } });
@@ -826,9 +1196,14 @@ $('restoreFile').onchange = async e => {
   const known = new Set(merged.map(c => c.id));
   const put = d.items.map(cleanItem).filter(i => i && known.has(i.cat));
   const same = put.filter(p => items.some(i => i.id === p.id)).length;
-  if (same && !confirm(`${same} of the ${put.length} pins in this backup are already here. Replace them with the backup’s version? Everything else you have stays.`)) return;
-  await commit({ put, newCats: merged });
-  toast(`Restored ${plural(put.length, 'pin')}.`);
+  const g = Object.fromEntries(KINDS.map(k => [k, (Array.isArray(d.game?.[k]) ? d.game[k] : []).map(x => cleanGame(k, x)).filter(Boolean)]));
+  const gameCount = KINDS.reduce((n, k) => n + g[k].length, 0), gameSame = KINDS.reduce((n, k) => n + g[k].filter(x => game[k].some(y => y.id === x.id)).length, 0);
+  const what = [put.length && plural(put.length, 'pin'), g.hoods.length && plural(g.hoods.length, 'neighborhood'), g.houses.length && plural(g.houses.length, 'household'), g.sims.length && plural(g.sims.length, 'Sim')].filter(Boolean).join(', ');
+  if (same + gameSame && !confirm(`Some of this backup is already here (${[same && plural(same, 'pin'), gameSame && plural(gameSame, 'gameplay record')].filter(Boolean).join(' and ')}). Replace with the backup’s version? Everything else you have stays.`)) return;
+  if (put.length || merged.length > cats.length) await commit({ put, newCats: merged });
+  if (gameCount) await commitGame({ put: g });
+  toast(what ? `Restored ${what}.` : 'That backup is empty.');
+  if (!put.length && gameCount) go(g.hoods.length === 1 ? 'hood:' + g.hoods[0].id : 'game');
 };
 
 /* ---------- Import bookmarks ---------- */
@@ -934,27 +1309,31 @@ try { cfg = JSON.parse(localStorage.getItem(CFG_KEY)); } catch {}
 
 const isData = v => v.startsWith('data:');
 const packItem = i => ({ id: i.id, added: i.added, edited: i.edited, name: i.name, link: i.link, cat: i.cat, image: i.image && !isData(i.image) ? i.image : undefined,
-  pic: i.pic, ratio: i.ratio, creator: i.creator, notes: i.notes, downloaded: i.downloaded, installed: i.installed });
+  pic: i.pic, ratio: i.ratio, creator: i.creator || '', notes: i.notes, downloaded: i.downloaded, installed: i.installed });
 const packCat = c => ({ id: c.id, name: c.name, section: c.section === 'mods' || c.id === MODS ? 'mods' : 'cc', about: c.about || undefined, cover: c.cover, edited: c.edited });
 const packAll = s => JSON.stringify({ app: 'sims2-cc-database', version: 3, cats: s.cats.map(packCat),
   items: [...s.items].sort((a, b) => a.id < b.id ? -1 : 1).map(packItem), gone: sortedGone(s.gone) }, null, 1) + '\n';
 const sortedGone = g => Object.fromEntries(['items', 'cats'].map(k => [k, Object.fromEntries(Object.entries(g[k]).sort(([a], [b]) => a < b ? -1 : 1))]));
 const when = x => x.edited || x.added || 0;
 
+// Combines two copies of one kind of record. Deleted ones are still in "all"; "alive" tells them apart.
+function mergeKind(remote, local, remoteGone, localGone, pack) {
+  const gone = { ...remoteGone }, all = new Map(remote.map(x => [x.id, x]));
+  for (const [id, t] of Object.entries(localGone)) gone[id] = Math.max(gone[id] || 0, t);
+  for (const l of local) {
+    const r = all.get(l.id);
+    if (!r) { all.set(l.id, l); continue; }
+    const a = JSON.stringify(pack(r)), b = JSON.stringify(pack(l));
+    const mine = a === b || when(l) > when(r) || (when(l) === when(r) && b > a);
+    all.set(l.id, mine ? l : r.pic && r.pic === l.pic ? { ...r, image: l.image } : r);
+  }
+  return { all: [...all.values()], gone, alive: x => !(gone[x.id] >= when(x) && gone[x.id] > 0) };
+}
 function mergeStates(remote, local) {
   const out = { gone: {} };
   for (const [k, pack] of [['cats', packCat], ['items', packItem]]) {
-    const gone = { ...remote.gone[k] };
-    for (const [id, t] of Object.entries(local.gone[k])) gone[id] = Math.max(gone[id] || 0, t);
-    const all = new Map(remote[k].map(x => [x.id, x]));
-    for (const l of local[k]) {
-      const r = all.get(l.id);
-      if (!r) { all.set(l.id, l); continue; }
-      const a = JSON.stringify(pack(r)), b = JSON.stringify(pack(l));
-      const mine = a === b || when(l) > when(r) || (when(l) === when(r) && b > a);
-      all.set(l.id, mine ? l : r.pic && r.pic === l.pic ? { ...r, image: l.image } : r);
-    }
-    out.gone[k] = gone; out[k] = [...all.values()];
+    const m = mergeKind(remote[k], local[k], remote.gone[k], local.gone[k], pack);
+    out[k] = m.all; out.gone[k] = m.gone;
   }
   const alive = k => out[k].filter(x => !(out.gone[k][x.id] >= when(x) && out.gone[k][x.id] > 0));
   out.items = alive('items');
@@ -964,6 +1343,72 @@ function mergeStates(remote, local) {
   for (const id of used) if (!out.cats.some(c => c.id === id)) out.cats.push({ id, name: 'Recovered board', section: 'cc', edited: (out.gone.cats[id] || 0) + 1 });
   for (const k of ['items', 'cats']) for (const x of out[k]) delete out.gone[k][x.id];
   return out;
+}
+
+/* ---------- Gameplay records: storage and syncing ---------- */
+const FIELDS = { hoods: ['id', 'added', 'edited', 'order', 'name', 'about', 'turn', 'pic'],
+  houses: ['id', 'hood', 'added', 'edited', 'order', 'name', 'rotation', 'funds', 'about', 'facts', 'log', 'pic'],
+  sims: ['id', 'house', 'added', 'edited', 'order', 'last', 'first', 'role', 'age', 'zodiac', 'asp', 'asp2', 'ltw', 'career', 'level', 'job', 'hobby', 'sub', 'bank', 'gen', 'partner', 'notes'] };
+const KINDS = Object.keys(FIELDS), NUMS = ['added', 'edited', 'order', 'rotation'];
+const emptyGame = () => ({ hoods: [], houses: [], sims: [] }), emptyGone = () => ({ hoods: {}, houses: {}, sims: {} });
+const packGame = k => x => Object.fromEntries(FIELDS[k].map(f => [f, Array.isArray(x[f]) ? (x[f].length ? x[f] : undefined) : x[f] || undefined]));
+function cleanGame(k, x) {
+  if (!okId(x?.id) || (k === 'houses' && !okId(x.hood)) || (k === 'sims' && !okId(x.house))) return null;
+  const out = {};
+  for (const f of FIELDS[k]) out[f] = NUMS.includes(f) ? okTime(x[f]) : f === 'pic' ? undefined : f === 'log' ? (Array.isArray(x.log) ? x.log : []).map(l => ({ r: okTime(l?.r) || 1, at: okTime(l?.at), note: str(l?.note) })) : typeof x[f] === 'number' ? String(x[f]) : str(x[f]);
+  if (k !== 'sims') {
+    if (typeof x.image === 'string' && isData(x.image) && safeImage(x.image)) out.image = x.image;
+    else if (/^pics\/[\w-]+\.txt$/.test(str(x.pic))) out.pic = x.pic;
+    if (!out.name) out.name = 'Unnamed';
+  }
+  return out;
+}
+const packGameAll = (g, gone) => KINDS.some(k => g[k].length || Object.keys(gone[k]).length) ? JSON.stringify({ app: 'sims2-gameplay', version: 1,
+  ...Object.fromEntries(KINDS.map(k => [k, [...g[k]].sort((a, b) => a.id < b.id ? -1 : 1).map(packGame(k))])),
+  gone: Object.fromEntries(KINDS.map(k => [k, Object.fromEntries(Object.entries(gone[k]).sort(([a], [b]) => a < b ? -1 : 1))])) }, null, 1) + '\n' : '';
+function mergeGame(remote, local) {
+  const out = emptyGame(), gone = emptyGone();
+  let used = null; // parents of whatever survived: they come back if another device deleted them
+  for (const k of ['sims', 'houses', 'hoods']) {
+    const m = mergeKind(remote[k], local[k], remote.gone[k], local.gone[k], packGame(k)), parents = used || new Set();
+    out[k] = m.all.filter(x => m.alive(x) || parents.has(x.id)).map(x => m.alive(x) ? x : { ...x, edited: m.gone[x.id] + 1 });
+    for (const x of out[k]) delete m.gone[x.id];
+    gone[k] = m.gone; used = new Set(out[k].map(x => x.house || x.hood));
+  }
+  return { ...out, gone };
+}
+function swapGame(puts, dels = {}) {
+  const next = {};
+  for (const k of KINDS) {
+    const put = puts[k] || [], out = new Set([...(dels[k] || []), ...put.map(x => x.id)]);
+    next[k] = put.length || out.size ? [...game[k].filter(x => !out.has(x.id)), ...put] : game[k];
+  }
+  game = next;
+}
+async function commitGame(change) { // a function is given the newest records, once earlier edits are saved
+  try {
+    await lock(async () => {
+      if (readStamp() !== stamp) await load();
+      const { put = {}, del = {} } = typeof change === 'function' ? change() : change;
+      const now = Date.now(), gone = Object.fromEntries(KINDS.map(k => [k, { ...gsync.gone[k] }])), puts = {};
+      for (const k of KINDS) {
+        const cur = new Map(game[k].map(x => [x.id, x]));
+        puts[k] = (put[k] || []).map(x => { const edited = Math.max(now, (cur.get(x.id)?.edited || 0) + 1, (gone[k][x.id] || 0) + 1); delete gone[k][x.id]; return { ...x, edited }; });
+        for (const id of del[k] || []) gone[k][id] = Math.max(now, (cur.get(id)?.edited || 0) + 1);
+      }
+      const nextMeta = { ...meta, changes: meta.changes + 1 }, nextSync = { ...gsync, dirty: true, gone };
+      await writeAll({ game: puts, gameDel: del, meta: nextMeta, gsync: nextSync });
+      swapGame(puts, del); meta = nextMeta; gsync = nextSync; rev++;
+    });
+  } catch (e) { toast('That could not be saved. Your browser may be out of storage space.'); throw e; }
+  render(); queueSync();
+}
+const pictured = () => [...items, ...game.hoods, ...game.houses]; // everything that can have a picture
+// Saves changed copies of pictured records, without counting as an edit.
+async function storePics(change) {
+  const pick = list => list.map(x => [x, change(x)]).filter(([x, y]) => y && y !== x).map(([, y]) => y);
+  const put = pick(items), g = { hoods: pick(game.hoods), houses: pick(game.houses) };
+  if (put.length || g.hoods.length || g.houses.length) { await writeAll({ put, game: g }); swapItems(put); swapGame(g); }
 }
 
 function explain(status, msg) {
@@ -985,26 +1430,33 @@ async function readRemote(head) {
   const tree = (await gh('/git/commits/' + head)).tree.sha, files = new Map();
   for (const f of (await gh(`/git/trees/${tree}?recursive=1`)).tree) if (f.type === 'blob') files.set(f.path, f.sha);
   const state = { cats: [], items: [], gone: { items: {}, cats: {} } };
-  if (!files.has('pins.json')) return { tree, files, text: '', state };
+  const remoteGame = { ...emptyGame(), gone: emptyGone() }, gameText = files.has('game.json') ? await gh('/git/blobs/' + files.get('game.json'), { raw: true }) : '';
+  if (gameText) {
+    let g;
+    try { g = JSON.parse(gameText); } catch {}
+    if (g?.app !== 'sims2-gameplay' || !KINDS.every(k => Array.isArray(g[k]))) throw Object.assign(new Error('The gameplay file on GitHub is damaged, so nothing was changed. An earlier version is in the repo’s history.'), { status: 1 });
+    for (const k of KINDS) {
+      remoteGame[k] = g[k].map(x => cleanGame(k, x)).filter(Boolean);
+      for (const [id, t] of Object.entries(g.gone?.[k] || {})) if (okId(id) && t > 0) remoteGame.gone[k][id] = Number(t);
+    }
+  }
+  if (!files.has('pins.json')) return { tree, files, text: '', state, game: remoteGame, gameText };
   const text = await gh('/git/blobs/' + files.get('pins.json'), { raw: true });
   let d;
   try { d = JSON.parse(text); } catch {}
   if (d?.app !== 'sims2-cc-database' || !Array.isArray(d.items) || !Array.isArray(d.cats)) throw Object.assign(new Error('The pins file on GitHub is damaged, so nothing was changed. An earlier version is in the repo’s history.'), { status: 1 });
   state.cats = d.cats.map(cleanCat).filter(Boolean); state.items = d.items.map(cleanItem).filter(Boolean);
   for (const k of ['items', 'cats']) for (const [id, t] of Object.entries(d.gone?.[k] || {})) if (okId(id) && t > 0) state.gone[k][id] = Number(t);
-  return { tree, files, text, state };
+  return { tree, files, text, state, game: remoteGame, gameText };
 }
 // Each picture is stored under the fingerprint of its contents, so it's uploaded only once.
 async function namePics() {
   const named = new Map();
-  for (const i of items) if (isData(i.image) && !i.pic) {
+  for (const i of pictured()) if (isData(i.image || '') && !i.pic) {
     const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(i.image));
     named.set(i, 'pics/' + [...new Uint8Array(d)].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('') + '.txt');
   }
-  if (named.size) await lock(async () => {
-    const put = items.filter(i => named.has(i)).map(i => ({ ...i, pic: named.get(i) }));
-    await writeAll({ put }); swapItems(put);
-  });
+  if (named.size) await lock(() => storePics(i => named.has(i) && { ...i, pic: named.get(i) }));
 }
 function swapItems(put, del = []) {
   const map = new Map(put.map(p => [p.id, p])), gone = new Set(del);
@@ -1012,7 +1464,7 @@ function swapItems(put, del = []) {
 }
 async function pushRemote(head, remote, snap) {
   let tree = remote.tree;
-  const need = new Map(snap.items.filter(i => i.pic && isData(i.image) && !remote.files.has(i.pic)).map(i => [i.pic, i.image]));
+  const need = new Map(snap.pictured.filter(i => i.pic && isData(i.image || '') && !remote.files.has(i.pic)).map(i => [i.pic, i.image]));
   let batch = [], size = 0, sent = 0;
   const flush = async () => {
     if (!batch.length) return;
@@ -1024,14 +1476,16 @@ async function pushRemote(head, remote, snap) {
     batch.push({ path, mode: '100644', type: 'blob', content }); size += content.length;
     if (size > 2.5e6) await flush();
   }
-  batch.push({ path: 'pins.json', mode: '100644', type: 'blob', content: snap.text }); await flush();
-  const c = await gh('/git/commits', { method: 'POST', body: { message: `Sync: ${plural(snap.items.length, 'pin')} on ${plural(snap.cats.length, 'board')}`, tree, parents: [head] } });
+  if (snap.text !== remote.text) batch.push({ path: 'pins.json', mode: '100644', type: 'blob', content: snap.text });
+  if (snap.gameText !== remote.gameText) batch.push({ path: 'game.json', mode: '100644', type: 'blob', content: snap.gameText });
+  await flush();
+  const c = await gh('/git/commits', { method: 'POST', body: { message: `Sync: ${plural(snap.items.length, 'pin')} on ${plural(snap.cats.length, 'board')}` + (snap.sims ? `, ${plural(snap.sims, 'Sim')}` : ''), tree, parents: [head] } });
   try { await gh('/git/refs/heads/main', { method: 'PATCH', body: { sha: c.sha, force: false } }); }
   catch (e) { if (e.status === 409 || e.status === 422) return null; throw e; } // another device saved first
   return c.sha;
 }
 async function fetchPics() {
-  const want = items.filter(i => i.pic && !i.image && !lostPics.has(i.pic));
+  const want = pictured().filter(i => i.pic && !i.image && !lostPics.has(i.pic));
   for (let n = 0; n < want.length; n += 8) {
     if (want.length > 5) setSync('busy', `Getting pictures: ${n} of ${want.length}`);
     const got = new Map();
@@ -1041,12 +1495,9 @@ async function fetchPics() {
         if (isData(v) && safeImage(v)) got.set(i.pic, v); else lostPics.add(i.pic);
       } catch (e) { if (e.status === 404) lostPics.add(i.pic); else throw e; }
     }));
-    await lock(async () => {
-      const put = items.filter(i => i.pic && !i.image && got.has(i.pic)).map(i => ({ ...i, image: got.get(i.pic) }));
-      if (put.length) { await writeAll({ put }); swapItems(put); }
-    });
+    await lock(() => storePics(i => i.pic && !i.image && got.has(i.pic) && { ...i, image: got.get(i.pic) }));
     refresh();
-    if (sync.dirty) return; // send this device's new changes before getting more
+    if (unsent()) return; // send this device's new changes before getting more
   }
 }
 function refresh() {
@@ -1054,29 +1505,35 @@ function refresh() {
   render();
   if ($('viewDlg').open && seen !== old) drawView();
 }
+const unsent = () => sync.dirty || gsync.dirty;
 async function syncOnce() {
   for (let tries = 0; tries < 5; tries++) {
     const head = (await gh('/git/ref/heads/main')).object.sha;
     await lock(async () => { if (readStamp() !== stamp) await load(); });
-    if (head === sync.head && !sync.dirty) return fetchPics();
+    if (head === sync.head && head === gsync.head && !unsent()) return fetchPics();
     setSync('busy', 'Syncing…');
     const remote = await readRemote(head);
     await namePics();
     const snap = await lock(async () => {
-      if (items.some(i => isData(i.image) && !i.pic)) return null; // a picture arrived just now
+      if (pictured().some(i => isData(i.image || '') && !i.pic)) return null; // a picture arrived just now
       const before = new Map(items.map(i => [i.id, i])), m = mergeStates(remote.state, { cats, items, gone: sync.gone });
       const put = m.items.filter(i => before.get(i.id) !== i), keep = new Set(m.items.map(i => i.id)), del = items.filter(i => !keep.has(i.id)).map(i => i.id);
       const nextSync = { ...sync, gone: m.gone }, nextCats = withMods(m.cats);
-      await writeAll({ put, del, cats: nextCats, sync: nextSync });
-      swapItems(put, del); cats = nextCats; sync = nextSync;
-      return { rev, items, cats, text: packAll({ cats, items, gone: sync.gone }), changed: put.length + del.length };
+      const g = mergeGame(remote.game, { ...game, gone: gsync.gone }), gput = {}, gdel = {}, nextG = { ...gsync, gone: g.gone };
+      for (const k of KINDS) {
+        const had = new Map(game[k].map(x => [x.id, x])), has = new Set(g[k].map(x => x.id));
+        gput[k] = g[k].filter(x => had.get(x.id) !== x); gdel[k] = game[k].filter(x => !has.has(x.id)).map(x => x.id);
+      }
+      await writeAll({ put, del, cats: nextCats, sync: nextSync, game: gput, gameDel: gdel, gsync: nextG });
+      swapItems(put, del); cats = nextCats; sync = nextSync; swapGame(gput, gdel); gsync = nextG;
+      return { rev, items, cats, sims: game.sims.length, pictured: pictured(), text: packAll({ cats, items, gone: sync.gone }), gameText: packGameAll(game, gsync.gone) };
     });
     if (!snap) continue;
     refresh();
-    const now = snap.text === remote.text ? head : await pushRemote(head, remote, snap);
+    const now = snap.text === remote.text && snap.gameText === remote.gameText ? head : await pushRemote(head, remote, snap);
     if (!now) { await new Promise(r => setTimeout(r, 400 + Math.random() * 800)); continue; }
-    await lock(async () => { const s = { ...sync, head: now, dirty: rev !== snap.rev }; await writeAll({ sync: s }); sync = s; });
-    if (!sync.dirty) return fetchPics();
+    await lock(async () => { const s = { head: now, dirty: rev !== snap.rev }, a = { ...sync, ...s }, b = { ...gsync, ...s }; await writeAll({ sync: a, gsync: b }); sync = a; gsync = b; });
+    if (!unsent()) return fetchPics();
   }
   syncAgain = true;
 }
@@ -1091,7 +1548,7 @@ function runSync() {
   // Only one tab syncs at a time.
   syncing = (navigator.locks ? navigator.locks.request('sims2-sync', job) : job()).finally(() => {
     syncing = null;
-    if (syncAgain || (sync.dirty && syncState === 'ok')) { syncAgain = false; queueSync(); }
+    if (syncAgain || (unsent() && syncState === 'ok')) { syncAgain = false; queueSync(); }
   });
   return syncing;
 }
@@ -1126,7 +1583,7 @@ $('syncForm').onsubmit = async e => {
   try {
     if (!(await gh('', { as: next })).private) return showErr('syncErr', 'That repo is public, so anyone could see your pins. Choose a private one.');
     if (syncing) await syncing;
-    if (cfg?.repo !== next.repo) await lock(async () => { const s = { ...sync, head: null, dirty: true }; await writeAll({ sync: s }); sync = s; });
+    if (cfg?.repo !== next.repo) await lock(async () => { const a = { ...sync, head: null, dirty: true }, b = { ...gsync, head: null, dirty: true }; await writeAll({ sync: a, gsync: b }); sync = a; gsync = b; });
     cfg = next; localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); lostPics.clear();
     await runSync();
     $('syncKey').value = '';
@@ -1143,7 +1600,7 @@ $('search').oninput = $('status').onchange = $('sort').onchange = render;
 // Pick up edits made in another tab.
 document.addEventListener('visibilitychange', async () => { 
   if (!db) return;
-  if (document.hidden) { if (sync.dirty) runSync(); return; }
+  if (document.hidden) { if (typing()) document.activeElement.dispatchEvent(new Event('change')); if (unsent()) runSync(); return; }
   if (readStamp() !== stamp) { await lock(load); render(); }
   runSync();
 });
