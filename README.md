@@ -7,9 +7,16 @@ Everything is in `index.html`: plain HTML, CSS and JavaScript, with no build ste
 
 ## Your pins
 
-They are saved only in the browser you use, and are never uploaded here. To move them to
-another browser or device, use **Back up** there and **Restore** here. Clearing your
-browser's data erases them.
+They are saved in the browser you use, and are never uploaded to this public repo.
+
+**Syncing** is optional. It keeps pins in a separate **private** GitHub repo (`pins.json`, plus one text
+file per picture in `pics/`), using a fine-grained key pasted in once per device and stored only in that browser.
+
+- Changes save on the device first, then sync, so it works offline.
+- Each pin and board is merged on its own. The newest edit wins, and a delete counts as an edit.
+- Every sync is a commit in the private repo, so the full history is kept.
+
+**Back up** and **Restore** work with or without syncing.
 
 ## Publishing
 

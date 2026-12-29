@@ -139,6 +139,8 @@ dialog h2 { font-size: clamp(34px, 4.6vw, 54px); margin-bottom: 22px; }
 .many { list-style: none; margin: 0; padding: 0; max-height: 52vh; overflow-y: auto; }
 .many li { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 14px; align-items: center; padding: 8px 3px; border-top: 1px solid var(--hair); }
 .many img { width: 62px; height: 62px; object-fit: cover; display: block; }
+.steps { margin: 0; padding-left: 1.6em; display: grid; gap: 9px; }
+.steps a { color: var(--lily); }
 .hint { font-size: 14px; color: var(--soft); }
 .err { color: #a3152b; font-size: 15px; }
 .actions { display: flex; gap: 8px 20px; flex-wrap: wrap; align-items: center; margin-top: 26px; }
@@ -181,6 +183,7 @@ dialog h2 { font-size: clamp(34px, 4.6vw, 54px); margin-bottom: 22px; }
   <a class="brand" href="#/">Sims 2 Database</a>
   <nav aria-label="Sections"><a href="#/" data-v="home">Boards</a><a href="#/mods" data-v="sec:mods">Mods</a><a href="#/custom-content" data-v="sec:cc">Custom Content</a></nav>
   <input class="line" id="search" type="search" placeholder="Search pins" aria-label="Search pins">
+  <button class="txtb" id="syncChip" hidden></button>
   <button class="btn" id="newPin">New pin</button>
 </div></header>
 
@@ -221,7 +224,7 @@ dialog h2 { font-size: clamp(34px, 4.6vw, 54px); margin-bottom: 22px; }
 
 <footer><div class="in">
   <div><h2>Keep it safe</h2><p id="backupInfo"></p></div>
-  <div class="nav"><button class="btn" id="backupBtn">Back up</button><button class="btn" id="restoreBtn">Restore</button><button class="btn" id="importBtn">Import bookmarks</button></div>
+  <div class="nav"><button class="btn" id="syncBtn">Turn on syncing</button><button class="btn" id="backupBtn">Back up</button><button class="btn" id="restoreBtn">Restore</button><button class="btn" id="importBtn">Import bookmarks</button></div>
   <input type="file" id="restoreFile" accept=".json,application/json" hidden>
 </div></footer>
 
@@ -303,6 +306,33 @@ dialog h2 { font-size: clamp(34px, 4.6vw, 54px); margin-bottom: 22px; }
     </div>
   </form>
 </dialog>
+<dialog id="syncDlg" aria-labelledby="syncTitle">
+  <form method="dialog" id="syncForm" novalidate>
+    <h2 id="syncTitle">Sync your pins</h2>
+    <div id="syncOn" hidden><p id="syncNow" role="status"></p></div>
+    <div id="syncSetup" class="stack">
+      <p>Your pins are kept in a private GitHub repo that only you can open. Do this once on each device.</p>
+      <ol class="steps">
+        <li><a href="https://github.com/settings/personal-access-tokens/new?name=Sims+2+Database&amp;description=Syncs+my+pins&amp;expires_in=365&amp;contents=write" target="_blank" rel="noopener noreferrer">Open GitHub’s new key page</a> and sign in. Name the key anything you like, using a different name for each device.</li>
+        <li>Set the expiration to a year. The app will tell you when it’s time for a new key.</li>
+        <li>Under Repository access, choose “Only select repositories”, then pick your pins repo.</li>
+        <li>Under Permissions, make sure “Contents” is set to “Read and write”.</li>
+        <li>Generate the key, copy it and paste it here.</li>
+      </ol>
+      <label class="f">Key <input class="line" id="syncKey" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+      <label class="f">Private repo <input class="line" id="syncRepo" autocomplete="off" spellcheck="false"></label>
+      <p class="hint">The key stays in this browser, so don’t do this on a shared computer.</p>
+    </div>
+    <p class="err" id="syncErr" role="alert" hidden></p>
+    <div class="actions">
+      <button type="button" class="txtb danger" id="syncOff" hidden>Stop syncing here</button>
+      <span class="spacer"></span>
+      <button type="button" class="txtb" id="closeSync">Close</button>
+      <button type="button" class="btn line2" id="syncGo" hidden>Sync now</button>
+      <button type="submit" class="btn" id="syncSave">Turn on</button>
+    </div>
+  </form>
+</dialog>
 <div id="dropHint" hidden>Drop to pin</div>
 <div id="toast" role="status" hidden></div>
 
@@ -319,6 +349,7 @@ const DEFAULT_CATS = [
 
 // "items" are pins and "cats" are boards; the stored names predate the pinboard design.
 let db, items = [], cats = [], meta = { changes: 0, lastBackup: null }, stamp = null;
+let sync = { head: null, dirty: false, gone: { items: {}, cats: {} } }, rev = 0; // gone: when each pin or board was deleted
 let view = HOME, keepSearch = false, editing = null, draft = null, editingCat = null, viewing = null, toastTimer;
 
 /* ---------- Storage (IndexedDB, in this browser) ---------- */
@@ -336,32 +367,57 @@ const readStamp = () => { try { return localStorage.getItem('sims2-stamp'); } ca
 async function load() {
   stamp = readStamp();
   const s = db.transaction(['items', 'settings']);
-  const [i, c, m] = await Promise.all([
-    ask(s.objectStore('items').getAll()), ask(s.objectStore('settings').get('cats')), ask(s.objectStore('settings').get('meta'))]);
+  const [i, c, m, y] = await Promise.all([
+    ask(s.objectStore('items').getAll()), ask(s.objectStore('settings').get('cats')), ask(s.objectStore('settings').get('meta')), ask(s.objectStore('settings').get('sync'))]);
   items = i; cats = withMods(c || DEFAULT_CATS.map(x => ({ ...x }))); meta = m || { changes: 0, lastBackup: null };
+  sync = y || { head: null, dirty: true, gone: { items: {}, cats: {} } };
 }
-// Writes everything in one transaction, and only then updates the page.
+// One change at a time, so an edit and a sync can't overwrite each other.
+let queue = Promise.resolve();
+const lock = fn => { const r = queue.then(fn); queue = r.catch(() => {}); return r; };
+async function writeAll({ put = [], del = [], cats: c, meta: m, sync: y }) {
+  await new Promise((ok, no) => {
+    const t = db.transaction(['items', 'settings'], 'readwrite'), set = t.objectStore('settings');
+    t.oncomplete = ok; t.onabort = t.onerror = () => no(t.error);
+    put.forEach(x => t.objectStore('items').put(x));
+    del.forEach(x => t.objectStore('items').delete(x));
+    if (c) set.put(c, 'cats');
+    if (m) set.put(m, 'meta');
+    if (y) set.put(y, 'sync');
+  });
+  try { localStorage.setItem('sims2-stamp', stamp = newId()); } catch {}
+}
+// Saves an edit made on this device, marking when it happened so syncing knows which copy is newest.
 async function commit({ put = [], del = [], newCats, newMeta }) {
-  const nextMeta = newMeta || { ...meta, changes: meta.changes + 1 };
+  const same = (a, b) => JSON.stringify(packCat(a)) === JSON.stringify(packCat(b));
+  const changed = new Map((newCats || []).filter(c => !board(c.id) || !same(board(c.id), c)).map(c => [c.id, c]));
+  const removed = new Set(newCats ? cats.filter(c => c.id !== MODS && !newCats.some(n => n.id === c.id)).map(c => c.id) : []);
   try {
-    await new Promise((ok, no) => {
-      const t = db.transaction(['items', 'settings'], 'readwrite');
-      t.oncomplete = ok; t.onabort = t.onerror = () => no(t.error);
-      put.forEach(x => t.objectStore('items').put(x));
-      del.forEach(x => t.objectStore('items').delete(x));
-      if (newCats) t.objectStore('settings').put(newCats, 'cats');
-      t.objectStore('settings').put(nextMeta, 'meta');
+    await lock(async () => {
+      if (readStamp() !== stamp) await load();
+      const now = Date.now(), gone = { items: { ...sync.gone.items }, cats: { ...sync.gone.cats } };
+      const mark = (x, cur, g) => { const edited = Math.max(now, (cur?.edited || 0) + 1, (g[x.id] || 0) + 1); delete g[x.id]; return { ...x, edited }; };
+      const byId = new Map(items.map(i => [i.id, i]));
+      const puts = put.map(p => mark(p, byId.get(p.id), gone.items));
+      del.forEach(id => gone.items[id] = Math.max(now, (byId.get(id)?.edited || 0) + 1));
+      removed.forEach(id => gone.cats[id] = Math.max(now, (board(id)?.edited || 0) + 1));
+      const fresh = new Map([...changed].map(([id, c]) => [id, mark(c, board(id), gone.cats)]));
+      const nextCats = cats.filter(c => !removed.has(c.id)).map(c => fresh.get(c.id) || c).concat([...fresh.values()].filter(c => !board(c.id)));
+      const edits = puts.length + del.length + changed.size + removed.size > 0;
+      const nextMeta = newMeta || { ...meta, changes: meta.changes + 1 }, nextSync = { ...sync, dirty: sync.dirty || edits, gone };
+      await writeAll({ put: puts, del, cats: newCats && nextCats, meta: nextMeta, sync: nextSync });
+      const out = new Set([...del, ...puts.map(p => p.id)]);
+      items = [...items.filter(i => !out.has(i.id)), ...puts];
+      if (newCats) cats = nextCats;
+      meta = nextMeta; sync = nextSync;
+      if (edits) rev++;
     });
   } catch (e) {
     toast('That could not be saved. Your browser may be out of storage space.');
     throw e;
   }
-  const gone = new Set([...del, ...put.map(p => p.id)]);
-  items = [...items.filter(i => !gone.has(i.id)), ...put];
-  if (newCats) cats = withMods(newCats);
-  meta = nextMeta;
-  try { localStorage.setItem('sims2-stamp', stamp = newId()); } catch {}
   render();
+  if (sync.dirty) queueSync();
 }
 
 /* ---------- Helpers ---------- */
@@ -384,6 +440,14 @@ function cleanLink(v) { // http(s) only; returns null if invalid
 const host = v => new URL(v).hostname.replace(/^www\./, '');
 const linkKey = v => v.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
 const safeImage = v => typeof v === 'string' && (/^data:image\/(png|jpeg|webp|gif);base64,/.test(v) || /^https?:\/\//i.test(v)) ? v : '';
+const str = v => typeof v === 'string' ? v : '';
+const okId = v => typeof v === 'string' && /^[\w-]+$/.test(v) && v !== '__proto__';
+const okTime = v => v > 0 && Number.isFinite(Number(v)) ? Number(v) : undefined;
+const cleanCat = c => okId(c?.id) && str(c.name).trim() ? { id: c.id, name: c.name, section: c.section === 'mods' ? 'mods' : 'cc', about: str(c.about), cover: okId(c.cover) ? c.cover : undefined, edited: okTime(c.edited) } : null;
+const cleanItem = i => okId(i?.id) && str(i.name) && okId(i.cat) ? {
+  id: i.id, added: okTime(i.added) || Date.now(), edited: okTime(i.edited), name: i.name, link: cleanLink(str(i.link)) || '', cat: i.cat, image: safeImage(i.image),
+  pic: !i.image && /^pics\/[\w-]+\.txt$/.test(str(i.pic)) ? i.pic : undefined, ratio: i.ratio > 0 && i.ratio < 50 ? Number(i.ratio) : undefined,
+  creator: str(i.creator), notes: str(i.notes), downloaded: i.downloaded === true, installed: i.installed === true } : null;
 const board = id => cats.find(c => c.id === id);
 const catName = id => board(id)?.name || 'No board';
 const secOf = id => board(id)?.section === 'mods' || id === MODS ? 'mods' : 'cc';
@@ -418,7 +482,7 @@ window.addEventListener('hashchange', () => { if (db) route(); });
 function toggle(kind, on, onclick, extra = {}) {
   return h('button', { type: 'button', class: 'toggle', 'aria-pressed': String(!!on), onclick, ...extra }, h('i'), kind === 'downloaded' ? 'Downloaded' : 'Installed');
 }
-const flip = (it, k) => commit({ put: [{ ...it, [k]: !it[k] }] });
+const flip = (it, k) => { const now = items.find(i => i.id === it.id) || it; return commit({ put: [{ ...now, [k]: !it[k] }] }); };
 const cards = new Map(); // reuse unchanged pins so pictures don't flicker
 function card(it, showBoard) {
   const old = cards.get(it.id);
@@ -453,9 +517,7 @@ function render() {
   document.querySelectorAll('header nav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.v === view));
   document.querySelectorAll('header nav a[aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
   document.title = (home ? '' : (everything ? 'Search' : isSec ? SECS[view.slice(4)] : catName(view)) + ' | ') + 'Sims 2 Database';
-  $('backupInfo').textContent = meta.lastBackup
-    ? `Last backup ${meta.lastBackup}. ${meta.changes ? plural(meta.changes, 'change') + ' since.' : 'Up to date.'}`
-    : 'Your pins are saved in this browser only. Back up to keep a copy as a file.';
+  drawSync();
   $('home').hidden = !home; $('listing').hidden = home;
   if (home) {
     const real = items.filter(i => i.cat !== CREATORS), n = f => real.filter(f).length;
@@ -485,8 +547,10 @@ function render() {
     creator: (a, c) => !a.creator - !c.creator || a.creator.localeCompare(c.creator) || a.name.localeCompare(c.name) };
   shown.sort(by[$('sort').value]);
   $('count').textContent = shown.length === inView.length ? plural(shown.length, 'pin') : `${shown.length} of ${plural(inView.length, 'pin')}`;
+  const had = document.activeElement;
   $('grid').replaceChildren(...shown.map(i => card(i, isSec || everything)));
   layout();
+  if (had !== document.activeElement && had?.isConnected) had.focus({ preventScroll: true });
 
   $('empty').hidden = shown.length > 0;
   const btn = (label, fn, cls = 'btn') => h('button', { class: cls, onclick: fn }, label);
@@ -524,6 +588,7 @@ document.fonts.ready.then(relayout);
 function openView(id) { viewing = id; drawView(); $('viewDlg').showModal(); $('viewDlg').scrollTop = 0; }
 function drawView() {
   const it = items.find(i => i.id === viewing);
+  drawView.it = it;
   if (!it) return $('viewDlg').close();
   const close = () => $('viewDlg').close(), edit = () => { close(); openItem(it); };
   const flipBtn = k => toggle(k, it[k], async () => { await flip(it, k); drawView(); $('viewBody').querySelector(`[data-k=${k}]`).focus(); }, { 'data-k': k });
@@ -616,6 +681,10 @@ async function saveItem(another) {
   const put = bulk
     ? draft.many.map((m, i) => ({ ...shared, id: newId(), added: now - i, name: m.name.trim() || 'Untitled', link: '', notes: '', image: m.image, ratio: m.ratio }))
     : [{ ...shared, id: editing?.id || newId(), added: editing?.added || now, name, link, notes: $('fNotes').value.trim(), image: draft.image, ratio: draft.image ? draft.ratio : undefined }];
+  if (editing?.pic && draft.image === editing.image && !draft.cleared) { // same picture as before
+    const cur = items.find(i => i.id === editing.id) || editing;
+    if (cur.pic === editing.pic) Object.assign(put[0], { pic: cur.pic, image: cur.image, ratio: cur.ratio });
+  }
   saving = true;
   try { await commit({ put, newCats }); } catch { return fail('That could not be saved. Your browser may be out of storage space.'); } finally { saving = false; }
   navigator.storage?.persist?.().catch(() => {});
@@ -659,7 +728,7 @@ async function addFiles(list, pasted) {
 }
 $('drop').onclick = () => $('imgFile').click();
 $('imgFile').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) addFiles(f); };
-$('clearImg').onclick = () => { draft.image = ''; draft.ratio = undefined; draft.many = []; drawDraft(); $('drop').focus(); };
+$('clearImg').onclick = () => { draft.cleared = true; draft.image = ''; draft.ratio = undefined; draft.many = []; drawDraft(); $('drop').focus(); };
 
 // Paste or drop a picture anywhere: it starts a new pin, or goes into the open one.
 const otherDialog = () => [...document.querySelectorAll('dialog[open]')].some(d => d.id !== 'itemDlg');
@@ -752,16 +821,10 @@ $('restoreFile').onchange = async e => {
   let d;
   try { d = JSON.parse(await f.text()); } catch { d = null; }
   if (d?.app !== 'sims2-cc-database' || !Array.isArray(d.items) || !Array.isArray(d.cats)) return toast('That isn’t a Sims 2 Database backup file.');
-  const str = v => typeof v === 'string' ? v : '';
-  const okId = v => typeof v === 'string' && /^[\w-]+$/.test(v);
   const merged = [...cats];
-  for (const c of d.cats) if (okId(c?.id) && str(c.name).trim() && !merged.some(x => x.id === c.id))
-    merged.push({ id: c.id, name: c.name, section: c.section === 'mods' ? 'mods' : 'cc', about: str(c.about), cover: okId(c.cover) ? c.cover : undefined });
+  for (const c of d.cats.map(cleanCat)) if (c && !merged.some(x => x.id === c.id)) merged.push(c);
   const known = new Set(merged.map(c => c.id));
-  const put = d.items.filter(i => okId(i?.id) && str(i.name) && known.has(i.cat)).map(i => ({
-    id: i.id, added: Number(i.added) || Date.now(), name: i.name, link: cleanLink(str(i.link)) || '', cat: i.cat, image: safeImage(i.image),
-    ratio: i.ratio > 0 && i.ratio < 50 ? Number(i.ratio) : undefined,
-    creator: str(i.creator), notes: str(i.notes), downloaded: i.downloaded === true, installed: i.installed === true }));
+  const put = d.items.map(cleanItem).filter(i => i && known.has(i.cat));
   const same = put.filter(p => items.some(i => i.id === p.id)).length;
   if (same && !confirm(`${same} of the ${put.length} pins in this backup are already here. Replace them with the backup’s version? Everything else you have stays.`)) return;
   await commit({ put, newCats: merged });
@@ -859,11 +922,233 @@ $('impForm').onsubmit = async e => {
   toast(`Imported ${plural(put.length, 'link')}.`, 'Undo', () => commit({ del: put.map(i => i.id), newCats: cats.filter(c => !madeIds.has(c.id)) }));
 };
 
+/* ---------- Syncing (optional) ----------
+ * Pins live in a PRIVATE GitHub repo: pins.json, plus one text file per picture in pics/.
+ * This page only reads and writes that repo with a key pasted once per device, kept in this browser.
+ * Everything is saved on the device first. When devices differ, each pin and board is merged on its
+ * own: the newest edit wins, and a delete counts as an edit. */
+const CFG_KEY = 'sims2-sync', DEFAULT_REPO = 'mackenziefields/sims-2-pins', API = 'https://api.github.com';
+let cfg = null, syncState = 'off', syncText = '', syncing = null, syncAgain = false, syncTimer;
+const lostPics = new Set();
+try { cfg = JSON.parse(localStorage.getItem(CFG_KEY)); } catch {}
+
+const isData = v => v.startsWith('data:');
+const packItem = i => ({ id: i.id, added: i.added, edited: i.edited, name: i.name, link: i.link, cat: i.cat, image: i.image && !isData(i.image) ? i.image : undefined,
+  pic: i.pic, ratio: i.ratio, creator: i.creator, notes: i.notes, downloaded: i.downloaded, installed: i.installed });
+const packCat = c => ({ id: c.id, name: c.name, section: c.section === 'mods' || c.id === MODS ? 'mods' : 'cc', about: c.about || undefined, cover: c.cover, edited: c.edited });
+const packAll = s => JSON.stringify({ app: 'sims2-cc-database', version: 3, cats: s.cats.map(packCat),
+  items: [...s.items].sort((a, b) => a.id < b.id ? -1 : 1).map(packItem), gone: sortedGone(s.gone) }, null, 1) + '\n';
+const sortedGone = g => Object.fromEntries(['items', 'cats'].map(k => [k, Object.fromEntries(Object.entries(g[k]).sort(([a], [b]) => a < b ? -1 : 1))]));
+const when = x => x.edited || x.added || 0;
+
+function mergeStates(remote, local) {
+  const out = { gone: {} };
+  for (const [k, pack] of [['cats', packCat], ['items', packItem]]) {
+    const gone = { ...remote.gone[k] };
+    for (const [id, t] of Object.entries(local.gone[k])) gone[id] = Math.max(gone[id] || 0, t);
+    const all = new Map(remote[k].map(x => [x.id, x]));
+    for (const l of local[k]) {
+      const r = all.get(l.id);
+      if (!r) { all.set(l.id, l); continue; }
+      const a = JSON.stringify(pack(r)), b = JSON.stringify(pack(l));
+      const mine = a === b || when(l) > when(r) || (when(l) === when(r) && b > a);
+      all.set(l.id, mine ? l : r.pic && r.pic === l.pic ? { ...r, image: l.image } : r);
+    }
+    out.gone[k] = gone; out[k] = [...all.values()];
+  }
+  const alive = k => out[k].filter(x => !(out.gone[k][x.id] >= when(x) && out.gone[k][x.id] > 0));
+  out.items = alive('items');
+  // A board deleted on one device while another was pinning to it comes back, so no pin is stranded.
+  const used = new Set(out.items.map(i => i.cat)), kept = new Set(alive('cats').map(c => c.id));
+  out.cats = out.cats.filter(c => kept.has(c.id) || used.has(c.id)).map(c => kept.has(c.id) ? c : { ...c, edited: out.gone.cats[c.id] + 1 });
+  for (const id of used) if (!out.cats.some(c => c.id === id)) out.cats.push({ id, name: 'Recovered board', section: 'cc', edited: (out.gone.cats[id] || 0) + 1 });
+  for (const k of ['items', 'cats']) for (const x of out[k]) delete out.gone[k][x.id];
+  return out;
+}
+
+function explain(status, msg) {
+  if (status === 401) return 'GitHub didn’t accept your key. It may have expired. Make a new one and paste it in.';
+  if (status === 403 && /rate limit/i.test(msg)) return 'GitHub asked for a pause. Syncing will try again in a few minutes.';
+  if (status === 403) return 'Your key can’t save to the pins repo. Give it “Contents: Read and write”, then paste it in again.';
+  if (status === 404) return 'Your key can’t see the pins repo. Check the repo name, and that the key was given access to it.';
+  return `GitHub had a problem (${status}). Syncing will try again.`;
+}
+async function gh(path, { method = 'GET', body, raw, as = cfg } = {}) {
+  const offline = () => { throw Object.assign(new Error('offline'), { offline: true }); };
+  const r = await fetch(`${API}/repos/${as.repo}${path}`, { method, cache: 'no-store', signal: AbortSignal.timeout(90000), body: body && JSON.stringify(body),
+    headers: { Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', Authorization: 'Bearer ' + as.token, 'X-GitHub-Api-Version': '2022-11-28' } }).catch(offline);
+  if (r.ok) return (raw ? r.text() : r.json()).catch(offline);
+  const msg = (await r.json().catch(() => ({}))).message || '';
+  throw Object.assign(new Error(explain(r.status, msg)), { status: r.status });
+}
+async function readRemote(head) {
+  const tree = (await gh('/git/commits/' + head)).tree.sha, files = new Map();
+  for (const f of (await gh(`/git/trees/${tree}?recursive=1`)).tree) if (f.type === 'blob') files.set(f.path, f.sha);
+  const state = { cats: [], items: [], gone: { items: {}, cats: {} } };
+  if (!files.has('pins.json')) return { tree, files, text: '', state };
+  const text = await gh('/git/blobs/' + files.get('pins.json'), { raw: true });
+  let d;
+  try { d = JSON.parse(text); } catch {}
+  if (d?.app !== 'sims2-cc-database' || !Array.isArray(d.items) || !Array.isArray(d.cats)) throw Object.assign(new Error('The pins file on GitHub is damaged, so nothing was changed. An earlier version is in the repo’s history.'), { status: 1 });
+  state.cats = d.cats.map(cleanCat).filter(Boolean); state.items = d.items.map(cleanItem).filter(Boolean);
+  for (const k of ['items', 'cats']) for (const [id, t] of Object.entries(d.gone?.[k] || {})) if (okId(id) && t > 0) state.gone[k][id] = Number(t);
+  return { tree, files, text, state };
+}
+// Each picture is stored under the fingerprint of its contents, so it's uploaded only once.
+async function namePics() {
+  const named = new Map();
+  for (const i of items) if (isData(i.image) && !i.pic) {
+    const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(i.image));
+    named.set(i, 'pics/' + [...new Uint8Array(d)].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('') + '.txt');
+  }
+  if (named.size) await lock(async () => {
+    const put = items.filter(i => named.has(i)).map(i => ({ ...i, pic: named.get(i) }));
+    await writeAll({ put }); swapItems(put);
+  });
+}
+function swapItems(put, del = []) {
+  const map = new Map(put.map(p => [p.id, p])), gone = new Set(del);
+  items = items.filter(i => !gone.has(i.id)).map(i => { const p = map.get(i.id); map.delete(i.id); return p || i; }).concat([...map.values()]);
+}
+async function pushRemote(head, remote, snap) {
+  let tree = remote.tree;
+  const need = new Map(snap.items.filter(i => i.pic && isData(i.image) && !remote.files.has(i.pic)).map(i => [i.pic, i.image]));
+  let batch = [], size = 0, sent = 0;
+  const flush = async () => {
+    if (!batch.length) return;
+    if (need.size > 5) setSync('busy', `Sending pictures: ${sent} of ${need.size}`);
+    tree = (await gh('/git/trees', { method: 'POST', body: { base_tree: tree, tree: batch } })).sha;
+    sent += batch.length; batch = []; size = 0;
+  };
+  for (const [path, content] of need) {
+    batch.push({ path, mode: '100644', type: 'blob', content }); size += content.length;
+    if (size > 2.5e6) await flush();
+  }
+  batch.push({ path: 'pins.json', mode: '100644', type: 'blob', content: snap.text }); await flush();
+  const c = await gh('/git/commits', { method: 'POST', body: { message: `Sync: ${plural(snap.items.length, 'pin')} on ${plural(snap.cats.length, 'board')}`, tree, parents: [head] } });
+  try { await gh('/git/refs/heads/main', { method: 'PATCH', body: { sha: c.sha, force: false } }); }
+  catch (e) { if (e.status === 409 || e.status === 422) return null; throw e; } // another device saved first
+  return c.sha;
+}
+async function fetchPics() {
+  const want = items.filter(i => i.pic && !i.image && !lostPics.has(i.pic));
+  for (let n = 0; n < want.length; n += 8) {
+    if (want.length > 5) setSync('busy', `Getting pictures: ${n} of ${want.length}`);
+    const got = new Map();
+    await Promise.all(want.slice(n, n + 8).map(async i => {
+      try {
+        const v = await gh(`/contents/${i.pic}?ref=main`, { raw: true });
+        if (isData(v) && safeImage(v)) got.set(i.pic, v); else lostPics.add(i.pic);
+      } catch (e) { if (e.status === 404) lostPics.add(i.pic); else throw e; }
+    }));
+    await lock(async () => {
+      const put = items.filter(i => i.pic && !i.image && got.has(i.pic)).map(i => ({ ...i, image: got.get(i.pic) }));
+      if (put.length) { await writeAll({ put }); swapItems(put); }
+    });
+    refresh();
+    if (sync.dirty) return; // send this device's new changes before getting more
+  }
+}
+function refresh() {
+  const seen = $('viewDlg').open && items.find(i => i.id === viewing), old = drawView.it;
+  render();
+  if ($('viewDlg').open && seen !== old) drawView();
+}
+async function syncOnce() {
+  for (let tries = 0; tries < 5; tries++) {
+    const head = (await gh('/git/ref/heads/main')).object.sha;
+    await lock(async () => { if (readStamp() !== stamp) await load(); });
+    if (head === sync.head && !sync.dirty) return fetchPics();
+    setSync('busy', 'Syncing…');
+    const remote = await readRemote(head);
+    await namePics();
+    const snap = await lock(async () => {
+      if (items.some(i => isData(i.image) && !i.pic)) return null; // a picture arrived just now
+      const before = new Map(items.map(i => [i.id, i])), m = mergeStates(remote.state, { cats, items, gone: sync.gone });
+      const put = m.items.filter(i => before.get(i.id) !== i), keep = new Set(m.items.map(i => i.id)), del = items.filter(i => !keep.has(i.id)).map(i => i.id);
+      const nextSync = { ...sync, gone: m.gone }, nextCats = withMods(m.cats);
+      await writeAll({ put, del, cats: nextCats, sync: nextSync });
+      swapItems(put, del); cats = nextCats; sync = nextSync;
+      return { rev, items, cats, text: packAll({ cats, items, gone: sync.gone }), changed: put.length + del.length };
+    });
+    if (!snap) continue;
+    refresh();
+    const now = snap.text === remote.text ? head : await pushRemote(head, remote, snap);
+    if (!now) { await new Promise(r => setTimeout(r, 400 + Math.random() * 800)); continue; }
+    await lock(async () => { const s = { ...sync, head: now, dirty: rev !== snap.rev }; await writeAll({ sync: s }); sync = s; });
+    if (!sync.dirty) return fetchPics();
+  }
+  syncAgain = true;
+}
+function runSync() {
+  if (!cfg || !db) return Promise.resolve();
+  if (syncing) { syncAgain = true; return syncing; }
+  clearTimeout(syncTimer);
+  const job = () => syncOnce().then(
+    () => setSync('ok', 'Synced at ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })),
+    e => { if (cfg) e.status ? setSync('error', e.message) : e.offline ? setSync('offline', 'You’re offline. Changes are saved here and will sync later.')
+      : (console.error(e), setSync('error', 'Syncing hit a problem. Your pins are safe on this device.')); });
+  // Only one tab syncs at a time.
+  syncing = (navigator.locks ? navigator.locks.request('sims2-sync', job) : job()).finally(() => {
+    syncing = null;
+    if (syncAgain || (sync.dirty && syncState === 'ok')) { syncAgain = false; queueSync(); }
+  });
+  return syncing;
+}
+function queueSync() { if (cfg) { clearTimeout(syncTimer); syncTimer = setTimeout(runSync, 2000); } }
+function setSync(state, text) { syncState = state; syncText = text; drawSync(); }
+function drawSync() {
+  $('syncChip').hidden = !cfg;
+  $('syncChip').textContent = { ok: 'Synced', busy: 'Syncing…', offline: 'Offline', error: 'Sync problem' }[syncState] || 'Syncing…';
+  $('syncBtn').textContent = cfg ? 'Sync settings' : 'Turn on syncing';
+  const b = meta.lastBackup ? `Last backup ${meta.lastBackup}. ${meta.changes ? plural(meta.changes, 'change') + ' since.' : 'Up to date.'}` : '';
+  $('backupInfo').textContent = cfg ? (syncText || 'Syncing…') + (b ? ' ' + b : '')
+    : b || 'Your pins are saved in this browser only. Turn on syncing, or back up to keep a copy as a file.';
+  $('syncNow').textContent = syncText; $('syncOn').hidden = !cfg; $('syncSetup').hidden = !!cfg && syncState !== 'error';
+  $('syncOff').hidden = !cfg; $('syncSave').hidden = $('syncSetup').hidden; $('syncGo').hidden = !cfg;
+  $('syncSave').textContent = cfg ? 'Use this key' : 'Turn on';
+}
+function openSync() { $('syncRepo').value = cfg?.repo || DEFAULT_REPO; $('syncKey').value = ''; showErr('syncErr', ''); drawSync(); $('syncDlg').showModal(); }
+$('syncBtn').onclick = $('syncChip').onclick = openSync;
+$('closeSync').onclick = () => $('syncDlg').close();
+$('syncGo').onclick = () => runSync();
+$('syncOff').onclick = () => {
+  cfg = null; localStorage.removeItem(CFG_KEY); setSync('off', ''); $('syncDlg').close();
+  toast('Syncing is off here. Your pins are still on this device.');
+};
+$('syncForm').onsubmit = async e => {
+  e.preventDefault();
+  const next = { repo: $('syncRepo').value.trim().replace(/^https:\/\/github\.com\//, '').replace(/(\.git)?\/?$/, ''), token: $('syncKey').value.trim() };
+  if (!/^[\w.-]+\/[\w.-]+$/.test(next.repo)) return showErr('syncErr', 'Write the repo as owner/name.');
+  if (!next.token) return showErr('syncErr', 'Paste your key first.');
+  if (/[^\x21-\x7e]/.test(next.token)) return showErr('syncErr', 'That doesn’t look like a key. Copy it again from GitHub.');
+  $('syncSave').disabled = true; showErr('syncErr', '');
+  try {
+    if (!(await gh('', { as: next })).private) return showErr('syncErr', 'That repo is public, so anyone could see your pins. Choose a private one.');
+    if (syncing) await syncing;
+    if (cfg?.repo !== next.repo) await lock(async () => { const s = { ...sync, head: null, dirty: true }; await writeAll({ sync: s }); sync = s; });
+    cfg = next; localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); lostPics.clear();
+    await runSync();
+    $('syncKey').value = '';
+    if (syncState === 'error') return showErr('syncErr', syncText);
+    $('syncDlg').close(); toast(syncState === 'ok' ? 'Syncing is on.' : syncText);
+  } catch (err) { showErr('syncErr', err.status ? err.message : 'Couldn’t reach GitHub. Check your connection and try again.'); }
+  finally { $('syncSave').disabled = false; }
+};
+window.addEventListener('online', runSync);
+setInterval(() => { if (!document.hidden) runSync(); }, 60000);
+
 /* ---------- Start ---------- */
 $('search').oninput = $('status').onchange = $('sort').onchange = render;
 // Pick up edits made in another tab.
-document.addEventListener('visibilitychange', async () => { if (db && !document.hidden && readStamp() !== stamp) { await load(); render(); } });
-openDb().then(async d => { db = d; await load(); route(); }).catch(() => {
+document.addEventListener('visibilitychange', async () => { 
+  if (!db) return;
+  if (document.hidden) { if (sync.dirty) runSync(); return; }
+  if (readStamp() !== stamp) { await lock(load); render(); }
+  runSync();
+});
+openDb().then(async d => { db = d; await load(); route(); runSync(); }).catch(e => {
+  console.error(e);
   document.querySelector('main').replaceChildren(h('div', { class: 'in empty' }, h('h2', {}, 'The database couldn’t open'),
     h('p', {}, 'This browser is blocking saved data. Open the file in a normal (not private) Edge or Chrome window.')));
 });
