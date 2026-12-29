@@ -1,0 +1,9 @@
+# Backups hold your own pins, so keep them out of this public repo
+*.json
+bookmarks*.html
+favorites*.html
+
+# The original desktop copy; index.html is the app
+Sims 2 Database.html
+
+.claude/
