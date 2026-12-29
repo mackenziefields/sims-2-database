@@ -6,7 +6,7 @@ each one is downloaded, installed or both.
 It also has a **Gameplay** planner for rotational play: neighborhoods, their households and Sims,
 whose turn is next, and a log of every turn.
 
-The app is `index.html`, plus the planner's artwork and fonts in `assets/`: plain HTML, CSS and JavaScript, with no build step, server or account.
+The app is `index.html`, plus its artwork and fonts in `assets/`: plain HTML, CSS and JavaScript, with no build step, server or account.
 
 ## Your pins
 
@@ -27,5 +27,5 @@ GitHub Pages serves the `main` branch as it is.
 
 ## Fonts
 
-Old Standard TT, Courier Prime, Barlow Condensed, Glacial Indifference and Montserrat, each under the
+Chicle, Sacramento, Barlow Condensed, Glacial Indifference and Montserrat, each under the
 [SIL Open Font License 1.1](https://openfontlicense.org).
